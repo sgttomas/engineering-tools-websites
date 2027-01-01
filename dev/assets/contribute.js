@@ -68,7 +68,7 @@ function register() {
   show(
     'List a project',
     `<h2>Register a project</h2>
- <p>Keep your files on the host you choose. Share a public link and the terms that allow others to use your work.</p>
+ <p>Only project owners and their authorized representatives may submit a listing. Keep your files on the host you choose.</p>
  <form id="listing">
  <label>Resource type<select name="kind">${options(types).replace('value="0"', 'disabled value="0"')}</select></label>
  <label>Project name<input name="name" required maxlength="90" placeholder="Name of the resource"></label>
@@ -82,7 +82,7 @@ function register() {
  <label>Permissive licence<input name="licence" required list="licenses" maxlength="80" placeholder="SPDX identifier or full licence name"></label>
  <datalist id="licenses">${['MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'CC0-1.0', 'CC BY 4.0'].map((x) => '<option>' + x + '</option>').join('')}</datalist>
  <label>What can someone do with it?<textarea name="text" required maxlength="260" rows="3"></textarea></label>
- <label><input id="permission" required type="checkbox"> I can share these details publicly and the resource is available under the stated terms.</label>
+ <label><input id="permission" required type="checkbox"> I own this project or am authorized to submit it on behalf of the person or organization responsible for it. The resource is publicly available under the stated licence.</label>
  <output role="alert"></output><div class="actions"><button class="primary">Preview listing →</button></div>
  </form>`,
   );
@@ -100,9 +100,9 @@ function register() {
   };
   el.kind.onchange();
   if (draft) {
-    for (const [key, val] of Object.entries(draft)) el.namedItem(key).value = val;
+    for (const [key, val] of Object.entries(draft.entry)) el.namedItem(key).value = val;
     $('provider').value =
-      Object.keys(hosts).find((k) => hosts[k].split('/')[0] === safe(draft.url)?.hostname) ||
+      Object.keys(hosts).find((k) => hosts[k].split('/')[0] === safe(draft.entry.url)?.hostname) ||
       'Other / self-hosted';
     $('provider').onchange();
   }
@@ -122,17 +122,19 @@ function register() {
     entry.url = url.href;
     entry.kind = Number(entry.kind);
     entry.field = Number(entry.field);
-    draft = entry;
+    const permission = $('permission');
+    if (!permission.checked) return;
+    draft = { entry, attestation: permission.labels[0].textContent.trim() };
     previewListing();
   };
 }
 function previewListing() {
-  const p = draft;
+  const { entry: p, attestation } = draft;
   const local = window.designPreview || location.protocol === 'file:';
   let next = '<p class="box">Local preview. No information is submitted here.</p>';
   if (!local)
     next = contributorToken
-      ? '<p class="box">The site operator will check this public link, description and licence before publication. Submission is separate from professional review.</p><button class="primary" id="send">Submit listing</button><output id="report" role="alert"></output>'
+      ? '<p class="box">Before publication, we check your authority to submit this project, its public link and its licence. Professional review is separate.</p><button class="primary" id="send">Submit listing</button><output id="report" role="alert"></output>'
       : '<p class="box">To submit, <a href="/account.php" target="_blank" rel="noopener">sign in</a> or <a href="/account.php?register" target="_blank" rel="noopener">register for free</a>, then return here.</p><button class="primary" id="refreshLogin">Check sign-in</button><output id="report" role="alert"></output>';
   show(
     'Listing preview',
@@ -169,11 +171,16 @@ function previewListing() {
         const res = await fetch('/account.php?api=submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': contributorToken },
-          body: JSON.stringify({ entry: p, permission: true }),
+          body: JSON.stringify({ entry: p, attestation }),
         });
         if (res.status === 401 || res.status === 403) {
           contributorToken = null;
           if (report.isConnected) previewListing();
+          return;
+        }
+        if (res.status === 400) {
+          report.textContent = (await res.json()).error;
+          button.disabled = false;
           return;
         }
         if (!res.ok) throw new Error();
@@ -181,7 +188,7 @@ function previewListing() {
         if (report.isConnected)
           show(
             'Submission received',
-            '<h2>Listing submitted</h2><p>The listing is queued for an access and licence check. It has not been published.</p><a href="/account.php">Your submissions →</a>',
+            '<h2>Listing submitted</h2><p>Your listing is awaiting an ownership or authorization check, along with a review of public access and licensing. It has not been published.</p><a href="/account.php">Your submissions →</a>',
           );
       } catch {
         button.disabled = false;

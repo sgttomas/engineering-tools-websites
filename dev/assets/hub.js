@@ -385,7 +385,7 @@ document.addEventListener('click', (e) => {
   if (d.act === 'about')
     show(
       'Listing policy',
-      '<h2>Open development</h2><p>List a project at any stage. Keep your files with the host you choose. Provide a public link and identify the permissive licence that covers the work.</p><p>Check the rights for each collection, model and dataset separately. Professional assessment belongs to the public register.</p>',
+      '<h2>Open development</h2><p>You can list a project at any stage if you own it or the responsible person or organization has authorized you to submit it. A permissive licence alone does not authorize a listing.</p><p>We check your relationship to the project, the public link and the licence before publication.</p><p>Check the rights for each collection, model and dataset separately. Professional assessment belongs to the public register.</p>',
     );
 });
 $('panel').addEventListener('close', () => {

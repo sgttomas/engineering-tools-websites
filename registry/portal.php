@@ -123,10 +123,20 @@ if ($api==='submit' && !$professional && $post) {
     if (!$user) reply(['error'=>'Sign in to submit this listing.'],401);
     rateLimit('listing',12);
     $data=json_decode(file_get_contents('php://input'),true,8);
-    if (($data['permission']??false)!==true || !is_array($data['entry']??null) || !validEntry($data['entry'])) {
-        reply(['error'=>'Check your listing details, public URL and sharing permission.'],400);
+    $statement='I own this project or am authorized to submit it on behalf of the person or organization responsible for it. The resource is publicly available under the stated licence.';
+    if (($data['attestation']??null)!==$statement) {
+        reply(['error'=>'Reopen the listing form and confirm project ownership or authorization and the stated licence.'],400);
     }
+    if (!is_array($data['entry']??null) || !validEntry($data['entry'])) {
+        reply(['error'=>'Check the listing details and public URL.'],400);
+    }
+    // Keep the exact declaration private and tied to this submission. Older entries have no such record.
+    $db->exec('CREATE TABLE IF NOT EXISTS submission_attestations (
+        submission_id INTEGER PRIMARY KEY REFERENCES submissions(id), statement TEXT NOT NULL)');
+    $db->beginTransaction();
     query('INSERT INTO submissions(owner,entry,submitted) VALUES (?,?,?)',[$user['id'],json_encode($data['entry'],JSON_THROW_ON_ERROR),time()]);
+    query('INSERT INTO submission_attestations(submission_id,statement) VALUES (?,?)',[$db->lastInsertId(),$statement]);
+    $db->commit();
     reply(['pending'=>true],201);
 }
 if($api!=='')failPage(404,'Unknown service.');

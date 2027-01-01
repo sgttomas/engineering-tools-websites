@@ -15,8 +15,7 @@ include production data, invitation values or recovery codes in Git.
 
 - /account.php?register creates a free contributor on .dev. Listing
   submissions require sign-in and enter the submissions table for manual
-  approval. The operator checks the link, authority to share, licence,
-  scope and duplicate entries before Ryan decides on each publication.
+  review. Follow the ownership and licence checks below.
   No user input is published automatically.
 - /account.php?register on .org requires a one-use invitation. The private
   .et-accounts/org/invitations.json is a mapping from SHA-256 digests of
@@ -38,6 +37,23 @@ not be mounted alongside the account service. To exercise registration in
 a test environment, use synthetic identities in isolated copies of the
 two private directories, with their own disposable invitations.
 
+## Listing review before publication
+
+1. Find the signed-in contributor and submission time in `submissions`.
+   Match `submissions.id` to `submission_attestations.submission_id` to read
+   the exact statement they accepted. Older submissions may have no attestation.
+   Require a fresh submission in that case.
+2. Verify that the submitter owns the project or is authorized by the person
+   or organization responsible for it. Check an independently attributable
+   project source or direct confirmation from the responsible party. A typed
+   maintainer name, a checked box or a public permissive licence alone cannot
+   establish that relationship. Hold any unresolved entry. Keep the evidence
+   private and record the basis of the decision with the submission ID.
+3. Check the public URL, version, scope, duplication and applicable permissive
+   licence for the actual resource. Review data, model and collection rights
+   separately from source code. Obtain Ryan’s approval for each item before
+   adding it to the public catalogue. Never publish the attestation itself.
+
 ## Browser form regression check
 
 Use `node tools/check_form_origin.cjs` with playwright-core available and
@@ -45,3 +61,11 @@ CHROMIUM_PATH set if needed. The check loads all six live account forms
 and intercepts their native POSTs locally before transmission. It requires
 no account. A client that sets the Origin header manually will miss this
 class of regression. Keep the server's exact origin and CSRF checks enabled.
+
+## Listing regression check
+
+Run `node tools/check_listing.cjs` with playwright-core, @php-wasm/node and
+@php-wasm/universal available. Set CHROMIUM_PATH if needed. The test uses a
+local form, a disposable PHP filesystem and a synthetic account. It checks
+the declaration after editing, rejection of the old permission flag and
+private storage of the statement alongside an unchanged listing.
