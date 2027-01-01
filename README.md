@@ -11,7 +11,13 @@ This repository contains two independent static sites on Namecheap shared hostin
 
 Edit each site's HTML directly. Keep its styles, scripts and images in its own
 `assets/` directory. Each site is served from the domain root, so a link to
-`/assets/site.css` resolves within that site. The initial pages are placeholders.
+`/assets/site.css` resolves within that site.
+
+The .dev catalogue uses public metadata in `dev/assets/catalogue.js`.
+Keep the project files, models, datasets and libraries at the publisher’s host.
+The private index builder works in the browser and reads file metadata only.
+The .org register in `org/assets/register.js` is independent and initially empty.
+Never infer an admission or professional review from a .dev listing.
 
 Run each preview in a separate terminal from the repository root.
 
@@ -45,3 +51,13 @@ The shared account's `public_html/` belongs to chirality.dev.
 For each release, verify the domain and its www address over HTTPS, compare
 the served files with the approved revision, and record results in [reviews/](reviews/).
 Keep separate publication histories for the two sites. See [AGENTS.md](AGENTS.md).
+
+## Optional listing service
+
+The static sites work independently. On a static host, Register previews
+and downloads a JSON listing. Live submissions require the private Python
+application described in [registry/README.md](registry/README.md).
+No owner files belong in this repository or the listing service.
+
+The valve and bridge illustrations are original artwork for these sites.
+DM Sans and Newsreader are locally served with their SIL Open Font Licences.

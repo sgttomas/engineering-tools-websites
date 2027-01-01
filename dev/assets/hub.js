@@ -1,0 +1,282 @@
+'use strict';
+const $ = (id) => document.getElementById(id);
+const icons = {
+  save: 'M6 4q0-2 2-2h8q2 0 2 2v17l-6-4-6 4Z',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+  plus: 'M4 12h16M12 4v16',
+  close: 'M5 5l14 14M19 5 5 19',
+  sort: 'M3 6h18M3 12h12M3 18h6',
+  list: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+  app: 'M2 4h20v16H2zM2 9h20M6 6.5h.3M9 6.5h.3',
+  component: 'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',
+  tools:
+    'M3 21l10-10a6 6 0 0 1 7-8l-4 4 2 2 4-4a6 6 0 0 1-8 7L5 22ZM3 3l4 1 2 4-2 1-4-4zM9 9l2 2m4 3 7 6-2 2-7-7',
+  reference: 'M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15',
+  brain:
+    'M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM22 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 6l8 5m0 2-8 5M5 8v8',
+  data: 'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0',
+  scale: 'M12 3v18m-6 0h12M2 6h20M6 6 2 15h8ZM18 6l-4 9h8ZM2 15q4 5 8 0m4 0q4 5 8 0',
+};
+const kinds = ['list', 'app', 'component', 'tools', 'reference', 'brain', 'data'];
+const colors = [
+  [],
+  ['#175abb', '#e4efff'],
+  ['#087666', '#d9f4ef'],
+  ['#9b531d', '#ffedd8'],
+  ['#96482e', '#fae8df'],
+  ['#6944b7', '#eee9fb'],
+  ['#315c85', '#deeffb'],
+];
+const art = {
+  pipe: '<g transform="rotate(-30 20 20)"><path d="M3 20h7q15 0 15-14V4m10 0v3q0 23-24 23H3M9 20v10M26 10l8 1M4 17h4v16H4zM22 3h16v4H22z"/><path stroke-dasharray="2 2" d="M0 25h11Q30 25 30 7V0"/></g>',
+  layers: '<path d="M3 13 20 4l17 9-17 9zM3 19l17 9 17-9M3 25l17 9 17-9M11 9l17 9M19 6l16 8"/>',
+  wave: '<path d="M3 31h34M7 35V5M9 30Q25 29 32 4M10 26Q24 25 27 5M10 22Q20 21 22 6M10 18 16 7"/>',
+  model:
+    '<path d="M6 8l13 12L6 32M6 8l14-4 14 8-14 8 14 8-14 8L6 32V8m28 4v16M20 4v32"/>' +
+    [
+      [6, 8],
+      [19, 20],
+      [6, 32],
+      [20, 4],
+      [34, 12],
+      [34, 28],
+      [20, 36],
+    ]
+      .map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2.8" fill="var(--bg)"/>')
+      .join(''),
+  truss: '<path d="M2 31 12 11h16l10 20H2L12 11l8 20 8-20v20M12 31V11M4 35h32"/>',
+  book: '<path d="M3 7h8v26H3zM14 7h7v26h-7zM23 8l7-2 7 25-7 2zM4 12h6m5 0h5m5 1 6-2M4 28h6m5 0h5"/>',
+  dataset:
+    '<ellipse cx="20" cy="9" rx="14" ry="5"/><path d="M6 9v22a14 5 0 0 0 28 0V9M6 16a14 5 0 0 0 28 0M6 23a14 5 0 0 0 28 0"/>',
+};
+function icon(key) {
+  return (
+    '<i aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+    icons[key] +
+    '"/></svg></i>'
+  );
+}
+document.querySelectorAll('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, (x) => '&#' + x.charCodeAt(0) + ';');
+}
+function safe(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && !u.username && !u.password ? u : null;
+  } catch {
+    return null;
+  }
+}
+function link(label, url, cl = 'secondary') {
+  return safe(url)
+    ? '<a class="' +
+        cl +
+        '" target="_blank" rel="noopener noreferrer" href="' +
+        esc(url) +
+        '">' +
+        esc(label) +
+        ' ↗</a>'
+    : '';
+}
+const saved = new Set();
+try {
+  for (const id of JSON.parse(localStorage.getItem('savedTools') || '[]')) saved.add(id);
+} catch {}
+let kind = 0,
+  discipline = -1,
+  onlySaved = false;
+const style = (p) => '--t:' + colors[p.kind][0] + ';--bg:' + colors[p.kind][1];
+function logo(p) {
+  return (
+    '<span aria-hidden="true" class="art" style="' +
+    style(p) +
+    '"><svg viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round">' +
+    (art[p.icon] || art[['', 'truss', 'wave', 'layers', 'book', 'model', 'dataset'][p.kind]]) +
+    '</svg></span>'
+  );
+}
+function card(p) {
+  return `<article class="card" style="${style(p)}"><div class="row">${logo(p)}
+ <div><h3><a href="#project/${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3><small>${esc(p.by)}</small></div>
+ <button class="mark" data-save="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="${saved.has(p.id)}">${icon('save')}</button></div>
+ <p>${esc(p.text)}</p><div class="meta"><span>${icon(kinds[p.kind])}${names[p.kind]}</span><span>${icon('scale')}${esc(p.licence)}</span>
+ ${p.version === 'In development' ? '<span><b class="dot"></b>In development</span>' : ''}</div></article>`;
+}
+function render() {
+  $('mobileField').value = String(discipline);
+  const text = $('query').value.trim().toLowerCase().split(/\s+/);
+  const base = projects.filter(
+    (p) =>
+      (!onlySaved || saved.has(p.id)) &&
+      text.every((x) =>
+        [
+          p.name,
+          p.by,
+          p.text,
+          p.licence,
+          p.version,
+          p.detail || '',
+          fields[p.field],
+          types[p.kind],
+          names[p.kind],
+          p.url,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(x),
+      ),
+  );
+  const scoped = base.filter((p) => discipline === -1 || p.field === discipline);
+  const matches = scoped.filter((p) => !kind || p.kind === kind);
+  if ($('sort').value === 'az') matches.sort((a, b) => a.name.localeCompare(b.name));
+  if ($('sort').value === 'new') matches.sort((a, b) => (b.listed || 0) - (a.listed || 0));
+  $('types').innerHTML = types
+    .map(
+      (v, i) =>
+        `<button data-kind="${i}" aria-pressed="${kind === i}">${icon(kinds[i])}${v}<span>${i ? scoped.filter((p) => p.kind === i).length : scoped.length}</span></button>`,
+    )
+    .join('');
+  $('disciplines').innerHTML = fields
+    .map(
+      (f, i) =>
+        `<button data-field="${i}" aria-pressed="${discipline === i}">${f}<span>${base.filter((p) => p.field === i && (!kind || p.kind === kind)).length}</span></button>`,
+    )
+    .join('');
+  $('heading').textContent = onlySaved ? 'Saved' : kind ? types[kind] : 'Explore';
+  $('count').textContent = matches.length;
+  $('saved').setAttribute('aria-pressed', onlySaved);
+  $('results').innerHTML =
+    matches.map(card).join('') ||
+    `<div class="empty"><h3>${onlySaved && !saved.size ? 'No saved resources yet' : 'No matches'}</h3><p>${onlySaved && !saved.size ? 'Use the bookmark on any entry to save it in this browser.' : 'Try a broader search or clear the filters.'}</p><button data-act="reset" class="secondary">Show all resources</button></div>`;
+  $('source').textContent = onlySaved
+    ? 'Bookmarks stay in this browser.'
+    : 'Public listings link to the publisher’s own host. A listing carries no professional endorsement.';
+}
+function show(context, body) {
+  $('context').textContent = context;
+  $('content').innerHTML = body;
+  if (!$('panel').open) $('panel').showModal();
+  $('panel').scrollTop = 0;
+}
+function detail(id) {
+  const p = projects.find((p) => p.id === id);
+  if (!p) return;
+  const url = safe(p.url);
+  const github = url.hostname === 'github.com';
+  const facts = [
+    ['Discipline', fields[p.field]],
+    ['Licence', p.licence],
+    ['Version or status', p.version],
+    ['Hosted by', url.hostname],
+    ['Listing', p.listed ? 'Contributor submission' : 'Editorial listing'],
+  ];
+  const refs = github && !p.listed ? [['Contribute', p.url + '/issues']] : [];
+  if (!p.listed && github && (p.version.startsWith('v') || p.version.startsWith('library-v')))
+    refs.push(['Release', p.url + '/releases/tag/' + encodeURIComponent(p.version)]);
+  show(
+    names[p.kind],
+    `<div class="row">${logo(p)}<div><h2>${esc(p.name)}</h2><small>${esc(p.by)}</small></div></div>
+ <p>${esc(p.text)}</p>${p.detail ? '<p>' + esc(p.detail) + '</p>' : ''}
+ <dl class="facts">${facts.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('')}</dl>
+ <div class="actions">${link(github ? 'View source' : url.hostname === 'huggingface.co' ? 'Open on Hugging Face' : 'Open resource', p.url, 'primary')}
+ ${[...(p.links || []), ...refs].map(([title, url]) => link(title, url)).join('')}</div>
+ <p class="note">Check the owner’s terms before use. Professional review applies only to versions listed on <a href="https://engineering-tools.org/" data-cross>Engineering Tools.org ↗</a>.</p>`,
+  );
+}
+function reset() {
+  discipline = -1;
+  kind = 0;
+  onlySaved = false;
+  $('query').value = '';
+  render();
+}
+function readLocation() {
+  const id = location.hash.split('#project/')[1];
+  if (location.hash === '#library') library();
+  else if (id) detail(id);
+  else $('panel').close();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button,a');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.open) {
+    e.preventDefault();
+    history.pushState(null, '', '#project/' + d.open);
+    detail(d.open);
+  }
+  if (d.kind !== undefined) {
+    kind = Number(d.kind);
+    render();
+    document.querySelector('[data-kind="' + kind + '"]').focus({ preventScroll: true });
+  }
+  if (d.field !== undefined) {
+    discipline = discipline === Number(d.field) ? -1 : Number(d.field);
+    render();
+    document.querySelector('[data-field="' + d.field + '"]').focus({ preventScroll: true });
+  }
+  if (d.save) {
+    saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save);
+    try {
+      localStorage.setItem('savedTools', JSON.stringify([...saved]));
+    } catch {}
+    render();
+    document.querySelector('[data-save="' + d.save + '"]')?.focus({ preventScroll: true });
+  }
+  if (d.act === 'saved') {
+    const on = !onlySaved;
+    reset();
+    onlySaved = on;
+    render();
+  }
+  if (d.act === 'reset') reset();
+  if (d.act === 'close') $('panel').close();
+  if (d.act === 'add') register();
+  if (d.act === 'private') library();
+  if (d.act === 'about')
+    show(
+      'Listing policy',
+      '<h2>Open development</h2><p>List a project at any stage. Keep the files at the host you choose, provide a public link and identify a permissive licence. Register only material you are authorized to share.</p><p>Editorial examples link directly to public repositories. The catalogue checks availability and terms. Professional assessment takes place separately on Engineering Tools.org.</p>',
+    );
+});
+$('panel').addEventListener('close', () => {
+  if (location.hash.startsWith('#project/') || location.hash === '#library')
+    history.replaceState(null, '', location.pathname + location.search);
+  $('content').replaceChildren();
+});
+$('panel').addEventListener('click', (e) => {
+  if (e.target === $('panel')) $('panel').close();
+});
+$('mobileField').innerHTML = '<option value="-1">All disciplines</option>' + options(fields);
+$('mobileField').onchange = () => {
+  discipline = Number($('mobileField').value);
+  render();
+};
+$('query').oninput = render;
+$('sort').onchange = render;
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !$('panel').open && document.activeElement !== $('query')) {
+    e.preventDefault();
+    $('query').focus();
+  }
+});
+window.addEventListener('hashchange', readLocation);
+render();
+readLocation();
+if (/^https?:$/.test(location.protocol) && !window.designPreview) {
+  fetch('/api/catalogue')
+    .then((r) => {
+      if (!r.ok) throw new Error();
+      return r.json();
+    })
+    .then((data) => {
+      for (const p of data.entries) if (safe(p.url) && /^entry-\d+$/.test(p.id)) projects.push(p);
+      registryOnline = data.registration === true;
+      render();
+      if (location.hash.startsWith('#project/entry-')) readLocation();
+    })
+    .catch(() => {
+      /* The checked-in catalogue also works on static hosts. */
+    });
+}

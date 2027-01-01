@@ -15,7 +15,9 @@ def public(path):
     if any(part.startswith(".") for part in path.parts):
         return False
     if path.parts[0] == "assets":
-        return path.suffix.lower() in ASSETS
+        return path.suffix.lower() in ASSETS or path.name in {
+            "DM-Sans-LICENSE.txt", "Newsreader-LICENSE.txt"
+        }
     return str(path) in {"robots.txt", "sitemap.xml"} or (
         path.suffix == ".html" and not path.name.endswith(".tpl.html")
         and not path.name.startswith("_")
