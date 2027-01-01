@@ -1,0 +1,29 @@
+{
+  "domain": "engineering-tools.dev",
+  "baseline": "3ecae06036b0cb52b39524e57952c69a88fab5a2",
+  "source_commit": "196ac105013b1a04161145e17ba6e3a785111f01",
+  "verified_at": "2027-01-01T03:35:34.576025+00:00",
+  "files": [
+    {
+      "path": "assets/contribute.js",
+      "sha256": "e9819295a5e5a499d75ba3c87f024ab55dd01973a4822364b058a1fc1a54fec8",
+      "verification": "public HTTPS bytes and cPanel readback"
+    },
+    {
+      "path": "assets/hub.js",
+      "sha256": "3c2cd54f501c1a44e8c04f1fcc2df580bddeb3a6b3a0a2663d98e3e4612ebc8c",
+      "verification": "public HTTPS bytes and cPanel readback"
+    }
+  ],
+  "deletions": [],
+  "private_service": {
+    "path": "registry/portal.php",
+    "sha256": "b494020be7ac5446765b4646d6fb269683e9f3444cc98c5502bdcd2e8e3b567c",
+    "verification": "private cPanel readback; .dev submission path only"
+  },
+  "checks": [
+    "Live 390px and 1280px registration form and listing policy. Declaration required and unchecked. No live submission.",
+    "Isolated browser and PHP submission test rejected old and missing declarations and confirmed private storage and unchanged listing fields.",
+    "Browser form origin regression check on both domains."
+  ]
+}
