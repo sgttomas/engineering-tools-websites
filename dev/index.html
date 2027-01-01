@@ -4,42 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering Tools · Open development</title>
-<meta name="description" content="Discover open engineering software, development tools, public reference libraries, models and training datasets.">
+<meta name="description" content="Discover open engineering software, development tools, reference libraries, models and datasets. List what you build at its own address.">
+<link rel="icon" href="assets/et.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<a class="skip" href="#catalog">Skip to catalogue</a>
 <header><div class="wrap mast">
-<a href="./" class="brand" aria-label="Engineering Tools .dev home"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M1 10 20 0l19 10-19 10zM1 14l8 4-1 .6 12 6.1L39 15v6l-19 10L1 21zM1 25l19 10 19-10v6L20 41 1 31z"/></svg>Engineering Tools<span>.dev</span></a>
-<nav aria-label="Main"><button data-act="private" class="builder">Library builder</button><button data-act="saved" id="saved" aria-pressed="false"><i data-icon="save"></i>Saved</button><button data-act="add" class="primary"><i data-icon="plus"></i>Register<span class="long"> a project</span></button></nav>
+<a href="./" class="brand" aria-label="Engineering Tools .dev home"><img src="assets/et.svg" alt="" width="38" height="42">Engineering Tools<span>.dev</span></a>
+<nav aria-label="Main">
+<button data-act="private" class="builder">Library builder</button>
+<button data-act="saved" id="saved" aria-pressed="false"><i data-icon="save"></i>Saved</button>
+<a href="https://engineering-tools.org/" data-cross>Public register ↗</a>
+<button data-act="add" class="primary"><i data-icon="plus"></i> List a project</button>
+</nav>
 </div></header>
 <main>
 <section class="blue"><div class="wrap hero">
 <div class="intro"><h1>Engineering tools,<br>built in the open.</h1>
-<p>Find software for professional practice and the tools to build your own.</p>
-<label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Search the catalogue" placeholder="Search tools, libraries, models and datasets" autocomplete="off"><kbd>/</kbd></label>
+<p>Find software for your practice or build your own with open tools and libraries.</p>
+<label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Search by task, resource or maintainer" placeholder="Search by task or tool" autocomplete="off" aria-controls="results" aria-keyshortcuts="Control+k Meta+k"><kbd>Ctrl K</kbd></label>
+<div class="hints" aria-label="Example searches">Try<button data-search="Pipe stress">Pipe stress</button><button data-search="AI agents">AI agents</button><button data-search="Fluid properties">Fluid properties</button></div>
 </div>
-<div class="figure" aria-label="Engineering drawing of a gate valve">
-<img src="assets/valve.webp" alt="Isometric line drawing of a flanged gate valve" width="996" height="1300">
-<svg viewBox="0 0 430 320" aria-hidden="true">
- <g stroke="currentColor" stroke-width=".9" fill="none">
- <path opacity=".56" stroke-dasharray="12 4 3 4" d="M213 0v320M17 307 403 120M9 119 416 298"/>
- <path d="M187 37 116 23H70 M238 124 313 68H364 M139 240 89 193H36"/>
- <path opacity=".7" d="M119 87H65M104 266H65M76 88V266M71 93 81 83M71 271 81 261M348 165h49M343 283h54M387 165v118M382 170l10-10M382 288l10-10"/>
- </g>
- <g fill="currentColor"><circle cx="187" cy="37" r="3"/><circle cx="238" cy="124" r="3"/><circle cx="139" cy="240" r="3"/></g>
- <g font-family="monospace" font-size="12" fill="currentColor" text-anchor="middle"><text x="53" y="27">01</text><text x="381" y="72">02</text><text x="20" y="197">03</text></g>
-</svg></div>
+<figure class="figure">
+<img src="assets/valve.webp" alt="A flanged gate valve in isometric view. The handwheel turns the stem at the top of the valve body." width="996" height="1300">
+<svg viewBox="0 0 460 340" aria-hidden="true">
+<g fill="none" stroke="currentColor">
+ <path opacity=".55" stroke-dasharray="15 5 3 5" d="M230 0v340M33 324 435 128M18 127 444 317"/>
+ <path d="M171 63 141 34H35M229 112 270 112 308 65H413M125 230 90 194H27"/>
+ <path opacity=".67" d="M130 91H59M105 289H59M71 91V168M71 219V289M66 96l10-10M66 294l10-10M351 175h74M352 299h73M414 175v124M409 180l10-10M409 304l10-10"/>
+</g>
+<g class="points"><circle cx="171" cy="63" r="3.1"/><circle cx="229" cy="112" r="3.1"/><circle cx="125" cy="230" r="3.1"/></g>
+<g fill="currentColor" class="legend"><text x="35" y="26">HANDWHEEL</text><text x="413" y="57" text-anchor="end">STEM</text><text x="27" y="186">FLANGE</text></g>
+</svg>
+</figure>
 </div></section>
 <div class="wrap catalogue">
-<aside><h2 class="facetTitle">Resource type</h2><div id="types"></div>
-<div class="side"><h2 class="facetTitle">Discipline</h2><div id="disciplines"></div></div></aside>
-<section id="catalog" aria-label="Catalogue"><div class="toolbar"><h2 id="heading">Explore</h2><span id="count" aria-live="polite"></span>
-<label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="Sort results"><option value="default">Featured</option><option value="az">Name A–Z</option><option value="new">Newest</option></select></label></div>
-<select id="mobileField" aria-label="Discipline"></select><div id="results"></div><p class="sourceNote" id="source"></p></section>
+<aside aria-label="Filter resources"><h2 class="facetTitle">Resource type</h2><div id="types"></div>
+<div class="side"><h2 class="facetTitle">Discipline</h2><div id="disciplines"></div></div>
+</aside>
+<section id="catalog" aria-label="Catalogue" tabindex="-1">
+<div class="toolbar"><h2 id="heading">Explore</h2><span id="count"></span><span id="status" class="sr" role="status"></span>
+<label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="Sort results"><option value="default">Featured</option><option value="az">Name A–Z</option><option value="new">Newest</option></select></label>
+<div class="views" role="group" aria-label="Layout"><button aria-label="Grid view" data-view="grid" aria-pressed="true"><i data-icon="list"></i></button><button aria-label="List view" data-view="list" aria-pressed="false"><i data-icon="rows"></i></button></div>
+</div>
+<div class="mobileFilters"><select id="mobileKind" aria-label="Resource type"></select><select id="mobileField" aria-label="Discipline"></select></div>
+<div id="active"></div>
+<div id="results"></div>
+<p class="sourceNote" id="source"></p>
+<noscript>Enable JavaScript to search the catalogue and open listings.</noscript>
+</section>
 </div>
 </main>
 <footer><div class="wrap"><span>Engineering Tools.dev</span><button data-act="private">Private library builder</button><button data-act="about">Listing policy</button><a href="https://engineering-tools.org/" data-cross>Public register ↗</a></div></footer>
-<dialog id="panel"><div class="panelHead"><span id="context"></span><button aria-label="Close" data-act="close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<dialog id="panel" aria-labelledby="context"><div class="panelHead"><span id="context"></span><button aria-label="Close" data-act="close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
 <script src="assets/catalogue.js"></script>
 <script src="assets/contribute.js"></script>
 <script src="assets/hub.js"></script>

@@ -4,6 +4,9 @@ Read README.md for the two site roots and local commands. Keep durable
 operating instructions here. Never commit credentials, session URLs or
 private account data.
 
+- Ryan approves each listing individually. Keep illustrative examples under
+  examples/ and out of both upload roots. Keep candidacy, review, admission
+  and authentication distinct. Never infer a new version’s standing.
 - Treat dev/ and org/ as independent public roots. Neither is a staging
   environment for the other. Keep each deployable on its own.
 - Edit static sources directly. Keep shared maintenance tools under tools/

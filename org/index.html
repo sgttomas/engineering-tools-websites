@@ -5,32 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering Tools · Public register</title>
 <meta name="description" content="Look up a particular version of an engineering resource, the scope of its review and the evidence examined.">
+<link rel="icon" href="assets/et.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header class="bound"><a class="brand" href="./" aria-label="Engineering Tools .org home"><svg viewBox="0 0 60 60" aria-hidden="true"><g id="seal"></g><circle cx="30" cy="30" r="22.5" fill="none" stroke="currentColor"/><path fill="currentColor" d="M14 24 30 15l16 9-16 8zM14 27l16 8 16-8v5l-16 8-16-8zM14 35l16 8 16-8v4l-16 8-16-8z"/></svg>Engineering Tools<span>.org</span></a>
-<nav aria-label="Main"><a href="#register">Register</a><button data-page="method">Review process</button><button data-page="stewards">Stewardship</button><a href="https://engineering-tools.dev/" data-cross>Explore .dev ↗</a></nav></header>
+<a href="#register" class="skip">Skip to the register</a>
+<header class="bound"><a class="brand" href="./" aria-label="Engineering Tools .org home"><img src="assets/et.svg" alt="" width="38" height="42">Engineering Tools<span>.org</span></a>
+<nav aria-label="Main"><a href="#register">Public register</a><button data-page="method">Review process</button><button data-page="stewards">Stewardship</button><a href="https://engineering-tools.dev/" data-cross><span>Explore </span>.dev ↗</a></nav></header>
 <main>
 <section class="lead"><div class="kicker">The public register</div>
 <h1>Engineering in the public trust</h1>
-<p>Look up a version of an engineering tool, the evidence behind it and the limits of its professional review.</p>
+<p>Trace a tool to the version examined, the evidence considered and the limits of the finding.</p>
 <img src="assets/bridge.webp" alt="An engraved steel arch bridge spanning a river between forested mountain slopes" width="2400" height="470">
 </section>
-<section class="bound searchBlock" id="register">
+<section class="bound searchBlock" id="register" tabindex="-1">
 <div class="finder"><h2>Search the register</h2>
-<label class="query"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7.4"/><path d="m15 15 7 7"/></svg><input type="search" id="term" placeholder="Tool, component, library, model or dataset" aria-label="Search by resource or version"></label></div>
-<div class="bar"><div id="tabs"></div><select id="type" aria-label="Resource type"><option>All resources</option><option>Applications</option><option>Components</option><option>Builder tools</option><option>Reference libraries</option><option>Models</option><option>Training datasets</option></select></div>
-<div id="records" aria-live="polite"></div>
+<label class="query"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7.4"/><path d="m15 15 7 7"/></svg><input type="search" id="term" placeholder="Name or version" aria-label="Search by resource or version"></label></div>
+<div class="bar"><div id="tabs" role="group" aria-label="Status"></div><select id="stage" aria-label="Status"></select><select id="type" aria-label="Resource type"><option>All resources</option><option>Applications</option><option>Components</option><option>Builder tools</option><option>Reference libraries</option><option>Models</option><option>Training datasets</option></select></div>
+<div id="notice" class="sr" role="status"></div><div id="records"></div><noscript>Enable JavaScript to search the register.</noscript>
 </section>
 <section class="bound guide"><div class="kicker">A reader’s guide</div>
 <div class="columns">
-<article><b>I</b><h3>Scope of review</h3><p>A review may cover a whole application, a single calculation or one collection of data.</p><button data-page="method">How review works <span>→</span></button></article>
-<article><b>II</b><h3>Evidence &amp; limits</h3><p>Trace a finding back to its version, test conditions and the questions left open.</p><button data-page="example">Read an example <span>→</span></button></article>
-<article><b>III</b><h3>Stewardship</h3><p>Anyone can read the register. Professional engineers maintain its records by invitation.</p><button data-page="stewards">Responsibilities <span>→</span></button></article>
+<article><b>01</b><h3>Scope of review</h3><p>A review can cover one calculation, a component or a complete application.</p><button data-page="method">How review works <span>→</span></button></article>
+<article><b>02</b><h3>Evidence &amp; limits</h3><p>Vary an elbow’s flexibility in a recorded SWBPIPE case. See which results change and which hold.</p><button data-page="bend">Examine the benchmark <span>→</span></button></article>
+<article><b>03</b><h3>Stewardship</h3><p>Anyone can read the register. Professional engineers will maintain it by invitation.</p><button data-page="stewards">Responsibilities <span>→</span></button></article>
 </div></section>
 </main>
 <footer class="bound"><span>Engineering Tools.org</span><button data-page="privacy">Private reference libraries</button><a href="https://engineering-tools.dev/" data-cross>Open development ↗</a></footer>
-<dialog id="panel"><div class="top"><div class="kicker">Engineering Tools.org</div><button id="close" aria-label="Close">×</button></div><article id="page"></article></dialog>
+<dialog id="panel" aria-labelledby="pageTitle"><div class="top"><div class="kicker">Engineering Tools.org</div><button id="close" aria-label="Close">×</button></div><article id="page"></article></dialog>
+<script src="assets/verification.js"></script>
 <script src="assets/register.js"></script>
 </body>
 </html>

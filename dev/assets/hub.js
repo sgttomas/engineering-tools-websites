@@ -1,6 +1,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const icons = {
+  rows: 'M3 5h3M10 5h11M3 12h3M10 12h11M3 19h3M10 19h11',
   save: 'M6 4q0-2 2-2h8q2 0 2 2v17l-6-4-6 4Z',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
   plus: 'M4 12h16M12 4v16',
@@ -28,6 +29,7 @@ const colors = [
   ['#315c85', '#deeffb'],
 ];
 const art = {
+  workspace: '<path d="M3 5h34v27H3zM3 12h34M12 12v20M7 8.5h1M12 8.5h1M17 8.5h1M16 18l4 4-4 4M23 26h8"/>',
   pipe: '<g transform="rotate(-30 20 20)"><path d="M3 20h7q15 0 15-14V4m10 0v3q0 23-24 23H3M9 20v10M26 10l8 1M4 17h4v16H4zM22 3h16v4H22z"/><path stroke-dasharray="2 2" d="M0 25h11Q30 25 30 7V0"/></g>',
   layers: '<path d="M3 13 20 4l17 9-17 9zM3 19l17 9 17-9M3 25l17 9 17-9M11 9l17 9M19 6l16 8"/>',
   wave: '<path d="M3 31h34M7 35V5M9 30Q25 29 32 4M10 26Q24 25 27 5M10 22Q20 21 22 6M10 18 16 7"/>',
@@ -96,37 +98,65 @@ function logo(p) {
     '</svg></span>'
   );
 }
+function host(p) {
+  const domain = safe(p.url).hostname;
+  return (
+    {
+      'github.com': 'GitHub',
+      'huggingface.co': 'Hugging Face',
+      'gitlab.com': 'GitLab',
+      'zenodo.org': 'Zenodo',
+    }[domain] || domain
+  );
+}
 function card(p) {
-  return `<article class="card" style="${style(p)}"><div class="row">${logo(p)}
- <div><h3><a href="#project/${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3><small>${esc(p.by)}</small></div>
- <button class="mark" data-save="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="${saved.has(p.id)}">${icon('save')}</button></div>
- <p>${esc(p.text)}</p><div class="meta"><span>${icon(kinds[p.kind])}${names[p.kind]}</span><span>${icon('scale')}${esc(p.licence)}</span>
- ${p.version === 'In development' ? '<span><b class="dot"></b>In development</span>' : ''}</div></article>`;
+  return `<article class="card${p.id === 'swbpipe' ? ' illustrated' : ''}" style="${style(p)}"><div class="row">${logo(p)}
+ <div><h3><a href="#project/${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3><small>${esc(p.by)} · ${esc(host(p))}</small></div></div>
+ <button class="mark" data-save="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="${saved.has(p.id)}">${icon('save')}</button>
+ <p>${esc(p.text)}</p>
+ ${p.id === 'swbpipe' ? '<img class="pipe" src="assets/pipe.webp" alt="Drawing of a pipe loop with flanged ends and two supports" width="1300" height="560">' : ''}
+ <div class="meta"><span>${icon(kinds[p.kind])}${names[p.kind]}</span><span>${icon('scale')}${esc(p.licence)}</span>
+ <span class="revision">${p.version === 'In development' ? '<b class="dot"></b>' : ''}${esc(p.version.replace(/^library-v/, 'v'))}</span></div>
+ ${p.example ? '<span class="sample">Example</span>' : ''}</article>`;
+}
+const fold = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+function matchesTerms(p, words) {
+  const haystack = fold(
+    [
+      p.name,
+      p.by,
+      p.text,
+      p.licence,
+      p.version,
+      p.detail,
+      fields[p.field],
+      types[p.kind],
+      names[p.kind],
+      host(p),
+      p.url,
+      ...(p.terms || []),
+      ...(p.workflow || []),
+    ].join(' '),
+  );
+  return words.every((w) => haystack.includes(w));
+}
+function currentFilters() {
+  const selected = [];
+  if ($('query').value.trim()) selected.push(['query', $('query').value.trim()]);
+  if (kind) selected.push(['kind', types[kind]]);
+  if (discipline !== -1) selected.push(['field', fields[discipline]]);
+  return selected;
 }
 function render() {
   $('mobileField').value = String(discipline);
-  const text = $('query').value.trim().toLowerCase().split(/\s+/);
-  const base = projects.filter(
-    (p) =>
-      (!onlySaved || saved.has(p.id)) &&
-      text.every((x) =>
-        [
-          p.name,
-          p.by,
-          p.text,
-          p.licence,
-          p.version,
-          p.detail || '',
-          fields[p.field],
-          types[p.kind],
-          names[p.kind],
-          p.url,
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(x),
-      ),
-  );
+  $('mobileKind').value = String(kind);
+  const words = fold($('query').value).split(/\s+/);
+  const base = projects.filter((p) => (!onlySaved || saved.has(p.id)) && matchesTerms(p, words));
   const scoped = base.filter((p) => discipline === -1 || p.field === discipline);
   const matches = scoped.filter((p) => !kind || p.kind === kind);
   if ($('sort').value === 'az') matches.sort((a, b) => a.name.localeCompare(b.name));
@@ -143,51 +173,80 @@ function render() {
         `<button data-field="${i}" aria-pressed="${discipline === i}">${f}<span>${base.filter((p) => p.field === i && (!kind || p.kind === kind)).length}</span></button>`,
     )
     .join('');
-  $('heading').textContent = onlySaved ? 'Saved' : kind ? types[kind] : 'Explore';
+  $('heading').textContent = onlySaved ? 'Saved' : 'Catalogue';
   $('count').textContent = matches.length;
+  $('status').textContent = matches.length + (matches.length === 1 ? ' resource' : ' resources') + ' found';
   $('saved').setAttribute('aria-pressed', onlySaved);
+  const selected = currentFilters();
+  $('active').innerHTML =
+    selected
+      .map(
+        ([filter, value]) =>
+          `<button data-clear="${filter}" aria-label="Remove filter ${esc(value)}"><span>${esc(value)}</span>${icon('close')}</button>`,
+      )
+      .join('') + (selected.length > 1 ? '<button data-act="reset">Clear all</button>' : '');
+  const first = onlySaved && !saved.size;
   $('results').innerHTML =
     matches.map(card).join('') ||
-    `<div class="empty"><h3>${onlySaved && !saved.size ? 'No saved resources yet' : 'No matches'}</h3><p>${onlySaved && !saved.size ? 'Use the bookmark on any entry to save it in this browser.' : 'Try a broader search or clear the filters.'}</p><button data-act="reset" class="secondary">Show all resources</button></div>`;
+    `<div class="empty"><h3>${first ? 'No saved resources yet' : 'No matches'}</h3><p>${first ? 'Select a bookmark to save a resource in this browser.' : 'Try a different term or remove a filter.'}</p><button data-act="all" class="secondary">Show all resources</button></div>`;
   $('source').textContent = onlySaved
     ? 'Bookmarks stay in this browser.'
-    : 'Public listings link to the publisher’s own host. A listing carries no professional endorsement.';
+    : projects.some((p) => p.example)
+      ? 'Design preview. Entries marked “Example” illustrate the catalogue and are excluded from publication.'
+      : 'Publishers host their own resources. A listing carries no professional endorsement.';
 }
 function show(context, body) {
   $('context').textContent = context;
   $('content').innerHTML = body;
   if (!$('panel').open) $('panel').showModal();
+  const title = $('content').querySelector('h2');
+  if (title) {
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
   $('panel').scrollTop = 0;
 }
 function detail(id) {
   const p = projects.find((p) => p.id === id);
   if (!p) return;
-  const url = safe(p.url);
-  const github = url.hostname === 'github.com';
+  const url = safe(p.url),
+    github = url.hostname === 'github.com';
   const facts = [
+    ['Maintainer', p.by],
     ['Discipline', fields[p.field]],
     ['Licence', p.licence],
     ['Version or status', p.version],
     ['Hosted by', url.hostname],
-    ['Listing', p.listed ? 'Contributor submission' : 'Editorial listing'],
   ];
-  const refs = github && !p.listed ? [['Contribute', p.url + '/issues']] : [];
-  if (!p.listed && github && (p.version.startsWith('v') || p.version.startsWith('library-v')))
-    refs.push(['Release', p.url + '/releases/tag/' + encodeURIComponent(p.version)]);
+  const refs = [...(p.links || [])];
+  if (!p.listed && github) {
+    if (/^v?\d+\.\d+/.test(p.version))
+      refs.unshift(['Release', p.url + '/releases/tag/' + encodeURIComponent(p.version)]);
+    refs.push(['Issues', p.url + '/issues']);
+  }
+  const work = p.workflow
+    ? `<section class="workflow"><h3>${p.version === 'In development' ? 'Intended use' : 'Example use'}</h3><ol>${p.workflow.map((part, i) => `<li><b>${['Input', 'Task', 'Output'][i]}</b>${esc(part)}</li>`).join('')}</ol></section>`
+    : '';
+  const primary = p.website
+    ? link(p.id === 'chirality-library' ? 'Open release' : 'Project website', p.website, 'primary')
+    : '';
+  const org = p.register
+    ? `<p class="note">The Open Manual is a candidate only. No software version has been admitted. <a href="https://engineering-tools.org/#candidate/${p.register}" data-cross>View the manual’s status ↗</a></p>`
+    : '<p class="note">A catalogue entry carries no professional endorsement. <a href="https://engineering-tools.org/" data-cross>Search the public register ↗</a></p>';
   show(
-    names[p.kind],
-    `<div class="row">${logo(p)}<div><h2>${esc(p.name)}</h2><small>${esc(p.by)}</small></div></div>
- <p>${esc(p.text)}</p>${p.detail ? '<p>' + esc(p.detail) + '</p>' : ''}
+    names[p.kind] + (p.example ? ' · Illustrative listing' : ''),
+    `
+ <div class="row">${logo(p)}<div><h2>${esc(p.name)}</h2><small>${esc(p.by)}</small></div></div>
+ <p>${esc(p.text)}</p><div class="actions">${primary}${link(github ? 'View source' : url.hostname === 'huggingface.co' ? 'Open on Hugging Face' : 'Open resource', p.url, primary ? 'secondary' : 'primary')}</div>
+ ${work}${p.detail ? '<p class="note">' + esc(p.detail) + '</p>' : ''}
  <dl class="facts">${facts.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('')}</dl>
- <div class="actions">${link(github ? 'View source' : url.hostname === 'huggingface.co' ? 'Open on Hugging Face' : 'Open resource', p.url, 'primary')}
- ${[...(p.links || []), ...refs].map(([title, url]) => link(title, url)).join('')}</div>
- <p class="note">Check the owner’s terms before use. Professional review applies only to versions listed on <a href="https://engineering-tools.org/" data-cross>Engineering Tools.org ↗</a>.</p>`,
+ <div class="references">${refs.map(([title, url]) => link(title, url, 'ref')).join('')}</div>
+ ${org}`,
   );
 }
 function reset() {
   discipline = -1;
   kind = 0;
-  onlySaved = false;
   $('query').value = '';
   render();
 }
@@ -197,15 +256,40 @@ function readLocation() {
   else if (id) detail(id);
   else $('panel').close();
 }
+function clearFilter(key) {
+  if (key === 'kind') kind = 0;
+  if (key === 'field') discipline = -1;
+  if (key === 'query') $('query').value = '';
+  render();
+  const next = $('active').querySelector('button') || $('catalog');
+  next.focus({ preventScroll: true });
+}
+function changeView(name) {
+  $('results').classList.toggle('compact', name === 'list');
+  for (const b of document.querySelectorAll('[data-view]'))
+    b.setAttribute('aria-pressed', b.dataset.view === name);
+}
+let previous;
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a');
   if (!b) return;
   const d = b.dataset;
   if (d.open) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    history.pushState(null, '', '#project/' + d.open);
+    if (!window.embeddedPreview) history.pushState(null, '', '#project/' + d.open);
     detail(d.open);
   }
+  if (d.search) {
+    onlySaved = false;
+    discipline = -1;
+    kind = 0;
+    $('query').value = d.search;
+    render();
+    $('query').focus({ preventScroll: true });
+  }
+  if (d.clear) clearFilter(d.clear);
+  if (d.view) changeView(d.view);
   if (d.kind !== undefined) {
     kind = Number(d.kind);
     render();
@@ -222,46 +306,73 @@ document.addEventListener('click', (e) => {
       localStorage.setItem('savedTools', JSON.stringify([...saved]));
     } catch {}
     render();
-    document.querySelector('[data-save="' + d.save + '"]')?.focus({ preventScroll: true });
+    (document.querySelector('[data-save="' + d.save + '"]') || $('saved')).focus({ preventScroll: true });
   }
   if (d.act === 'saved') {
-    const on = !onlySaved;
-    reset();
-    onlySaved = on;
-    render();
+    if (!onlySaved) {
+      previous = { kind, discipline, term: $('query').value, sort: $('sort').value };
+      onlySaved = true;
+      reset();
+    } else {
+      onlySaved = false;
+      kind = previous.kind;
+      discipline = previous.discipline;
+      $('query').value = previous.term;
+      $('sort').value = previous.sort;
+      render();
+    }
   }
-  if (d.act === 'reset') reset();
+  if (d.act === 'reset' || d.act === 'all') {
+    if (d.act === 'all') onlySaved = false;
+    reset();
+    $('catalog').focus({ preventScroll: true });
+  }
   if (d.act === 'close') $('panel').close();
   if (d.act === 'add') register();
   if (d.act === 'private') library();
   if (d.act === 'about')
     show(
       'Listing policy',
-      '<h2>Open development</h2><p>List a project at any stage. Keep the files at the host you choose, provide a public link and identify a permissive licence. Register only material you are authorized to share.</p><p>Editorial examples link directly to public repositories. The catalogue checks availability and terms. Professional assessment takes place separately on Engineering Tools.org.</p>',
+      '<h2>Open development</h2><p>List a project at any stage. Keep your files with the host you choose. Provide a public link and identify the permissive licence that covers the work.</p><p>Check the rights for each collection, model and dataset separately. Professional assessment belongs to the public register.</p>',
     );
 });
 $('panel').addEventListener('close', () => {
   if (location.hash.startsWith('#project/') || location.hash === '#library')
     history.replaceState(null, '', location.pathname + location.search);
-  $('content').replaceChildren();
+  if (!$('panel').open) $('content').replaceChildren();
 });
 $('panel').addEventListener('click', (e) => {
   if (e.target === $('panel')) $('panel').close();
 });
+$('mobileKind').innerHTML = options(types);
 $('mobileField').innerHTML = '<option value="-1">All disciplines</option>' + options(fields);
+$('mobileKind').onchange = () => {
+  kind = Number($('mobileKind').value);
+  render();
+};
 $('mobileField').onchange = () => {
   discipline = Number($('mobileField').value);
   render();
 };
 $('query').oninput = render;
 $('sort').onchange = render;
+document.querySelector('kbd').textContent = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !$('panel').open && document.activeElement !== $('query')) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('panel').open) {
     e.preventDefault();
     $('query').focus();
+    $('query').select();
   }
 });
 window.addEventListener('hashchange', readLocation);
+function hints() {
+  $('sort').querySelector('[value=new]').hidden = !projects.some((p) => p.listed);
+  for (const button of document.querySelectorAll('[data-search]')) {
+    const match = projects.some((p) => matchesTerms(p, fold(button.dataset.search).split(' ')));
+    button.hidden = !match;
+  }
+}
+hints();
 render();
 readLocation();
 if (/^https?:$/.test(location.protocol) && !window.designPreview) {
@@ -273,6 +384,7 @@ if (/^https?:$/.test(location.protocol) && !window.designPreview) {
     .then((data) => {
       for (const p of data.entries) if (safe(p.url) && /^entry-\d+$/.test(p.id)) projects.push(p);
       registryOnline = data.registration === true;
+      hints();
       render();
       if (location.hash.startsWith('#project/entry-')) readLocation();
     })

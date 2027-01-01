@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Tools · Identity study</title>
+<style>
+@font-face{font-family:DM;src:url(../dev/assets/sans.woff2);font-weight:100 1000}
+@font-face{font-family:News;src:url(../org/assets/serif.woff2);font-weight:200 800}
+@font-face{font-family:Plex;src:url(../dev/assets/mono.woff2);font-weight:500}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1100px;font:16px/1.55 DM,Arial,sans-serif;color:#142337;background:#fff}
+main{font:16px/1.55 DM,Arial,sans-serif;color:#142337;background:#fff}
+section{padding:5%}
+section+section{border-top:1px solid #c3ced9}
+p{max-width:62ch;margin:0}
+h1,h2,h3{letter-spacing:-.042em;line-height:1.06;margin:0}
+h1{font-size:clamp(32px,5.1vw,58px);margin:.45em 0 .4em}
+h2{font-size:clamp(27px,3.6vw,36px);margin:.5em 0}
+h3{font-size:19px}
+label,small{font:500 12px/1.5 Plex,monospace;letter-spacing:.08em;text-transform:uppercase;color:#355171}
+.plate{background:#104dbd;color:white;position:relative;display:grid;align-items:center;grid-template-columns:1.1fr 1fr;gap:5%;background-image:linear-gradient(#c2e3ff1e 1px,transparent 1px),linear-gradient(90deg,#c2e3ff1e 1px,transparent 1px);background-size:26px 26px}
+.plate small{color:#d8eaff}
+.plate svg{width:100%;max-width:380px;justify-self:center}
+.plate p{color:#f2f7ff}
+.sizes{display:flex;gap:9%;align-items:center;justify-content:center;border-block:1px solid #c6d0db;margin:1.5em 0;padding:22px 0}
+figure{margin:0;display:flex;gap:15px;align-items:center;flex-direction:column}
+.frame{height:68px;display:flex;align-items:end}
+.frame img{object-fit:contain}
+figcaption{font:500 12px Plex,monospace;color:#506479}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.side{padding:11% 8%}
+.side+ .side{border-left:1px solid #c6d0db}
+.side h3{margin-bottom:24px;font-size:clamp(21px,3vw,32px);display:flex;align-items:center}
+.side h3 img{width:1.15em;margin-right:.38em}
+.side p{font-size:15px}
+.side span{color:#104dbd;margin-left:.15em}
+.side em{display:block;margin-top:18px;font-style:normal;font-weight:630}
+.org{background:#faf8ef;color:#123a34}
+.org h3{font-family:News,Georgia,serif;font-weight:560}.org h3 span{color:#8c592c}
+.swatch{display:grid;grid-template-columns:1fr 1fr 1fr;height:42px;margin:19px 0 12px}
+.swatch b{font:500 11px/42px Plex,monospace;text-align:center;background:var(--swatch);color:white}
+.swatch b:last-child{color:#122336}
+.principles article{border-top:1px solid #c6d0db;padding:19px 0;display:grid;grid-template-columns:1fr 1.7fr;gap:24px}
+.principles p{font-size:15px}
+.principles a{color:#104dbd;text-underline-offset:3px}
+@media(max-width:620px){.plate,.pair,.principles article{grid-template-columns:1fr;gap:10px}.plate svg{max-width:240px}.sizes{gap:7%}.side{padding:26px 6%}.side h3{font-size:26px}.side+.side{border:0}.side p,.principles p{font-size:14px}.frame img{max-width:60px}}
+</style></head><body><main>
+<section class="plate">
+<div><small>Identity study · 01</small><h1>The ET block</h1><p>Two letters cut into adjacent faces. The hole in the top gives the block the character of a machined part.</p></div>
+<svg viewBox="0 0 340 290" aria-label="Construction of the ET block on two intersecting families of sloped lines" role="img">
+<defs><pattern id="construction" width="48" height="24" patternUnits="userSpaceOnUse" x="2" y="3"><path d="M0 0 48 24M48 0 0 24" fill="none" stroke="#bee6ff" opacity=".42" stroke-width=".8"/></pattern></defs>
+<path d="M0 0H340V290H0Z" fill="url(#construction)"/>
+<g fill="none" stroke="#ebf5ff" stroke-width=".85" stroke-dasharray="11 4 2 4"><path d="M170 0v290M50 15v255M290 15v255M6 65h328"/></g>
+<g transform="translate(38 2) scale(6)" fill="#fff" fill-rule="evenodd">
+<path d="M2 10.5 22 .5l20 10-20 10z M17.5 10.5a4.5 2.25 0 1 0 9 0 4.5 2.25 0 1 0-9 0z"/>
+<path d="M2 14.5l18.5 9v6l-12-6V27L19 32v5L8.5 32v3l12 6v6L2 38z M23.5 23.5l18.5-9v6l-6 3V41l-6.5 3V26.5l-6 3z"/>
+</g>
+<g stroke="#ffcf73" stroke-width="1.45"><path d="M130 65h80m-40-22v45M40 65h20m-10-10v20M280 65h20m-10-10v20"/></g>
+</svg></section>
+<section><small>02 · Reduction</small><h2>One colour at every size</h2>
+<div class="sizes">
+<figure><div class="frame"><img src="../dev/assets/et.svg" alt="" width="16" height="16"></div><figcaption>16 px</figcaption></figure>
+<figure><div class="frame"><img src="../org/assets/et.svg" alt="" width="24" height="24"></div><figcaption>24 px</figcaption></figure>
+<figure><div class="frame"><img src="../dev/assets/et.svg" alt="" width="40" height="40"></div><figcaption>40 px</figcaption></figure>
+<figure><div class="frame"><img src="../org/assets/et.svg" alt="" width="64" height="64"></div><figcaption>64 px</figcaption></figure>
+</div><p>At tab size, the three faces hold the silhouette. In a masthead the letters emerge. The mark identifies the publisher. Only an explicit record can convey professional standing.</p></section>
+<div class="pair">
+<div class="side"><h3><img src="../dev/assets/et.svg" alt="">Engineering Tools<span>.dev</span></h3>
+<div class="swatch"><b style="--swatch:#104DBD">104DBD</b><b style="--swatch:#121E32">121E32</b><b style="--swatch:#FFCF73">FFCF73</b></div>
+<p>DM Sans and IBM Plex Mono. Blueprints label the mechanism. The small amber points show where to look.</p>
+<em>Find a tool. Inspect the source.</em></div>
+<div class="side org"><h3><img src="../org/assets/et.svg" alt="">Engineering Tools<span>.org</span></h3>
+<div class="swatch"><b style="--swatch:#123A34">123A34</b><b style="--swatch:#8C592C">8C592C</b><b style="--swatch:#FAF8EF">FAF8EF</b></div>
+<p>Newsreader and DM Sans. Engraving, ruled tables and numbered sections give a finding and its limits equal weight.</p>
+<em>What was examined? By whom?</em></div>
+</div>
+<section class="principles"><small>03 · From the survey</small><h2>Three decisions a reader can test</h2>
+<article><h3>Start with the task</h3><p>Try “thermal expansion”. The listing names the inputs, task and intended output. <a href="https://biotools.readthedocs.io/en/latest/quickstart_guide.html">bio.tools</a> and <a href="https://huggingface.co/docs/hub/model-cards">Hugging Face</a> both give a resource’s purpose a place in discovery.</p></article>
+<article><h3>Keep the exact version in sight</h3><p>Open Chirality Library. The project source and release have different destinations, following the distinction between a work and its editions in <a href="https://support.datacite.org/docs/versioning">DataCite</a> and <a href="https://zenodo.org/help/versioning">Zenodo</a>.</p></article>
+<article><h3>Show where the evidence stops</h3><p>Open the manual candidate on .org and follow the bend example. The reader can inspect the calculation, the pinned benchmark and the limits of the comparison in <a href="https://swbpipe.org/cases/expansion-loop.html">SWBPIPE VI–A4</a>.</p></article>
+</section></main></body></html>
