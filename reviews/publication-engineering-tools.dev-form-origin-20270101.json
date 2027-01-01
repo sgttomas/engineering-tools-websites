@@ -1,0 +1,24 @@
+{
+  "domain": "engineering-tools.dev",
+  "baseline": "535882caf484ea97b7637e9a0f1d78b73d37a215",
+  "source_commit": "cc42f3077b4defb9075b27f697271dbbbee336e7",
+  "verified_at": "2027-01-01T03:10:23.208887+00:00",
+  "files": [
+    {
+      "path": ".htaccess",
+      "sha256": "b8b9b14ced7d73b6819c8808c01e63dff166c87af933482e14e4b56ced3ae7cf",
+      "verification": "cPanel readback"
+    }
+  ],
+  "private_service": {
+    "path": "registry/portal.php",
+    "sha256": "ad5d0d4be23470b15de2d60f1e74295649737c97982fff13625b63a0901855f2",
+    "verification": "private cPanel readback"
+  },
+  "deletions": [],
+  "checks": [
+    "Browser reproduced Origin null and 403 on original login form.",
+    "All three account pages send same-origin policy and no-store. Browser POST Origin checked locally before transmission for all three forms.",
+    "Live Chromium account login returned 303, displayed the signed-in dashboard and successfully signed out. No credentials recorded."
+  ]
+}
