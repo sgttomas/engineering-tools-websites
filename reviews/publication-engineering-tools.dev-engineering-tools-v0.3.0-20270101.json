@@ -1,0 +1,28 @@
+{
+  "domain": "engineering-tools.dev",
+  "baseline": "bc454cefa3e1cd1c9eeefb4ec323ad7dbee5cfab",
+  "source_commit": "5c3426838636049c9d24d3b4783c539e20fe9d54",
+  "verified_at": "2027-01-01T22:15:18.716129+00:00",
+  "listing": {
+    "id": "engineering-tools",
+    "version": "v0.3.0",
+    "licence": "MIT",
+    "url": "https://engineering-tools.dev/#project/engineering-tools",
+    "release": "https://github.com/sgttomas/engineering-tools/releases/tag/v0.3.0",
+    "tag_commit": "fbd6f31990f57e09f11315b6823a755f87b18238"
+  },
+  "files": [
+    {
+      "path": "assets/catalogue.js",
+      "sha256": "62a4790da2fd14485e7493b14e91e853d168ce7b1c488a32a19851f25f534880",
+      "verification": "cPanel readback and public HTTPS on the apex and www hostnames"
+    }
+  ],
+  "deletions": [],
+  "checks": [
+    "Confirmed public repository ownership, MIT licence at the tag, release, versioned docs and both command guides.",
+    "Confirmed the .dev document root, matched the prior catalogue to the baseline and backed up the file before upload.",
+    "Verified a single updated listing. Tested the live direct link, version, guide links, searches for compare-outcomes and table-review, filters, bookmarks and layout at 320, 390, 768 and 1280 px.",
+    "The three other catalogue entries and the public .org register matched the baseline. No .org standing was displayed for this release."
+  ]
+}
