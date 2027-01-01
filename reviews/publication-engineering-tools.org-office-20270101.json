@@ -1,0 +1,51 @@
+{
+  "domain": "engineering-tools.org",
+  "source_commit": "a78b84459c991e00e9661dd1b51ccaf94385af74",
+  "baseline": "808427aaa8946850f80602e6f3a2708a77da3eba",
+  "verified_at": "2027-01-01T04:02:45.422794+00:00",
+  "files": [
+    {
+      "path": "org/assets/office.css",
+      "sha256": "f26038d5574a0000a3ee7aeb61bbb63c930a7f041b2b6e99e872a36c0749e6c6"
+    },
+    {
+      "path": "org/assets/office.js",
+      "sha256": "24a2770157910cef32770442e6c8575cc3347e863775d105f986166b369c8251"
+    },
+    {
+      "path": "org/assets/register.js",
+      "sha256": "ccb24ff34ebc2c788520e97bb5d1e5d95d75f579aa02f47f641189e7ae0e7586"
+    }
+  ],
+  "private_sources": [
+    {
+      "path": "registry/office.php",
+      "sha256": "3c5d4e8f5cd5031aa12596c1e72b5b3a33a16418512e8da46c64bb8139772a8f"
+    },
+    {
+      "path": "registry/desk.php",
+      "sha256": "e66ca91f415d37a73835a14a2c0697660416d84b987af76e58d242c31a5cc827"
+    },
+    {
+      "path": "registry/sections.php",
+      "sha256": "18a18df1bacfad84c530fad900bfc0cccf52760f84dee906e8f130ea9988ba66"
+    },
+    {
+      "path": "registry/case.php",
+      "sha256": "75a60296bbc6832b1aa00931e712e89e0feecd0c5fd2247f5203593b6ac77ed1"
+    },
+    {
+      "path": "registry/portal.php",
+      "sha256": "3160f5d0d279815f30bcfb3e9f06d3bfaa3160d034f0413b710c849393c19359"
+    }
+  ],
+  "deletions": [],
+  "checks": [
+    "Confirmed hosting mapping and private directory restrictions. Source readback for the office and public HTTPS reads for changed assets matched Git.",
+    "Public register JSON and .dev catalogue remain unchanged. No private database, invitations or configuration included in either website archive.",
+    "Live browser verified the signed-out redirect and the designated account\u2019s no-store confirmation page. Signed out without granting the appointment.",
+    "Account form origin regression and public site checks passed on both domains.",
+    "Isolated PHP and Chromium tests exercised synthetic nomination, invitation, roles, review, publication and revocation flows. No live professional or publication action taken."
+  ],
+  "rollback": "Restore previous portal.php and public register renderer from baseline. Preserve private data. Disable legacy invitation issuance before rolling back a populated office."
+}
