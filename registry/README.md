@@ -37,3 +37,11 @@ The earlier Python email-based listing prototype is inactive and should
 not be mounted alongside the account service. To exercise registration in
 a test environment, use synthetic identities in isolated copies of the
 two private directories, with their own disposable invitations.
+
+## Browser form regression check
+
+Use `node tools/check_form_origin.cjs` with playwright-core available and
+CHROMIUM_PATH set if needed. The check loads all six live account forms
+and intercepts their native POSTs locally before transmission. It requires
+no account. A client that sets the Origin header manually will miss this
+class of regression. Keep the server's exact origin and CSRF checks enabled.

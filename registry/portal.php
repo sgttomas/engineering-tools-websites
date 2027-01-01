@@ -8,7 +8,8 @@ $host = 'engineering-tools.' . ET_SITE;
 $dir = __DIR__ . '/' . ET_SITE;
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
-header('Referrer-Policy: no-referrer');
+// Native browser forms need their own Origin. Keep external referrals private.
+header('Referrer-Policy: same-origin');
 header('X-Frame-Options: DENY');
 
 function failPage(int $status, string $message): void {
@@ -105,7 +106,16 @@ $post=$_SERVER['REQUEST_METHOD']==='POST';
 if ($post) {
     if (($_SERVER['HTTP_ORIGIN']??'')!=='https://'.$host ||
         !hash_equals($_SESSION['csrf'],$_SERVER['HTTP_X_CSRF_TOKEN']??field('csrf'))) {
-        failPage(403,'This form has expired. Reload the page and try again.');
+        if ($api!=='') reply(['error'=>'Reload the page before submitting.'],403);
+        // Reloading a failed POST would resubmit the same stale form.
+        $fresh='/account.php'.(isset($_GET['register'])?'?register':(isset($_GET['recover'])?'?recover':''));
+        http_response_code(403);
+        header('Content-Type: text/html; charset=utf-8');
+        exit('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'.
+            '<title>Reopen form · Engineering Tools</title><link rel="stylesheet" href="/assets/site.css">'.
+            '<link rel="stylesheet" href="/assets/account.css"><body class="account '.ET_SITE.'"><main class="accountMain">'.
+            '<h1>Reopen this form</h1><p>We could not verify this submission. Your account has not changed.</p>'.
+            '<a href="'.$fresh.'">Open a fresh form →</a></main></body></html>');
     }
 }
 if ($api==='me' && !$post) reply(['signedIn'=>(bool)$user,'csrf'=>$user?$_SESSION['csrf']:null]);
