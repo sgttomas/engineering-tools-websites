@@ -1,0 +1,96 @@
+{
+  "domain": "engineering-tools.dev",
+  "source_commit": "535882caf484ea97b7637e9a0f1d78b73d37a215",
+  "verified_at": "2027-01-01T03:01:43.759846+00:00",
+  "baseline": "Initial publication over empty directory listing. Preserved .well-known and cgi-bin.",
+  "docroot": "~/engineering-tools.dev",
+  "files": {
+    ".htaccess": {
+      "sha256": "9b29969b2c7440532239e157fee5a1908cce1f4182df9b10e286e492419c21c0",
+      "bytes": 747,
+      "verification": "cPanel file readback"
+    },
+    "account.php": {
+      "sha256": "83bacae2ffd72396071ff53841d837f5d2c74685fc0e7b1a5f2ab492344ff1ac",
+      "bytes": 109,
+      "verification": "cPanel file readback"
+    },
+    "assets/DM-Sans-LICENSE.txt": {
+      "sha256": "7ec15e79c59bc14b86436a17e5eb7926b46cbcaeb08e1a7e6c110b415e6eb2a2",
+      "bytes": 4388,
+      "verification": "public HTTPS"
+    },
+    "assets/IBM-Plex-Mono-LICENSE.txt": {
+      "sha256": "d741e57d5f865e294df801f96b7b5161a88b211df65887e4358d271c9fc5fb4f",
+      "bytes": 4362,
+      "verification": "public HTTPS"
+    },
+    "assets/account.css": {
+      "sha256": "1b73b84a6ac953d3cd416ba7efea0231e7ec2afc15dcb58f5f076f18ad2b7af2",
+      "bytes": 2223,
+      "verification": "public HTTPS"
+    },
+    "assets/catalogue.js": {
+      "sha256": "74414fb139d3e4433d10ee79db28a7ad9af3c4f61fd72af8257074292743cfcc",
+      "bytes": 3441,
+      "verification": "public HTTPS"
+    },
+    "assets/contribute.js": {
+      "sha256": "ff82a42cc21523f963f3ba9ca25a814a7ee8742735922ef8d792afea0cdd3c96",
+      "bytes": 8786,
+      "verification": "public HTTPS"
+    },
+    "assets/et.svg": {
+      "sha256": "ee48de56bbc37686ad76c779e0bd6542ee92e07fdd05964ce98602fa9aae324b",
+      "bytes": 345,
+      "verification": "public HTTPS"
+    },
+    "assets/hub.js": {
+      "sha256": "4d8ba39b53a22e4be0ae6094aa39e63b4ae46b8b7bc6cb1264c043909b4bdf26",
+      "bytes": 17553,
+      "verification": "public HTTPS"
+    },
+    "assets/mono.woff2": {
+      "sha256": "4ae77c15808b998b83d3927645b467fd8e6da04a11394f33477a37dac67a99fd",
+      "bytes": 15120,
+      "verification": "public HTTPS"
+    },
+    "assets/pipe.webp": {
+      "sha256": "b0707a0d26dd51a50ed630927c85e1c7b527c70c81ebf4d2229092e409bf4a90",
+      "bytes": 84924,
+      "verification": "public HTTPS"
+    },
+    "assets/sans.woff2": {
+      "sha256": "1bb6b63b6ed0c19c6409557d6c926b6f391f8b17a0d1fcf26e8635d69433f876",
+      "bytes": 36220,
+      "verification": "public HTTPS"
+    },
+    "assets/site.css": {
+      "sha256": "b074b8d31fd06ddcb07e6fd6484b2213647493ba3c50ed55cb0718778a710270",
+      "bytes": 23287,
+      "verification": "public HTTPS"
+    },
+    "assets/valve.webp": {
+      "sha256": "e38b44b2e487342d1066397fa16e651bd983062e0f2d77a5831d50bddbfc617a",
+      "bytes": 179796,
+      "verification": "public HTTPS"
+    },
+    "index.html": {
+      "sha256": "923380c5e8f495e463a84f6f5d3948f9287d29e1834c5d5e96ee6708b3ac95c9",
+      "bytes": 4715,
+      "verification": "public HTTPS"
+    }
+  },
+  "deletions": [],
+  "private_service": {
+    "sha256": "da3b1708c2dd8945891c80b51aa7d351f68358a328cf4dfdd286d112ac2781f3",
+    "verification": "private server readback"
+  },
+  "checks": [
+    "HTTP and HTTPS bare and www to canonical HTTPS, status 200 and exact index bytes",
+    "Signup, sign-in, recovery UI, secure host-specific cookie and no-store",
+    "Browser navigation between SWBPIPE and manual status",
+    "Disposable local PHP signup, sign-in, sign-out, recovery and invite reuse checks. No live registration submitted."
+  ],
+  "access": "Owner-authorized cPanel file manager. No persistent deployment credential created."
+}

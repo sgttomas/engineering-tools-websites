@@ -1,0 +1,91 @@
+{
+  "domain": "engineering-tools.org",
+  "source_commit": "535882caf484ea97b7637e9a0f1d78b73d37a215",
+  "verified_at": "2027-01-01T03:01:49.097901+00:00",
+  "baseline": "Initial publication over empty directory listing. Preserved .well-known and cgi-bin.",
+  "docroot": "~/engineering-tools.org",
+  "files": {
+    ".htaccess": {
+      "sha256": "275d55cac8b22c6835ed4f538e61afceb342a1fb0c8f3d7681b76ee5bd331608",
+      "bytes": 850,
+      "verification": "cPanel file readback"
+    },
+    "account.php": {
+      "sha256": "1ae76670c8348d5620b437bb4cd19f9afd118d119bd7e2ec5252cff2debe2635",
+      "bytes": 109,
+      "verification": "cPanel file readback"
+    },
+    "assets/DM-Sans-LICENSE.txt": {
+      "sha256": "7ec15e79c59bc14b86436a17e5eb7926b46cbcaeb08e1a7e6c110b415e6eb2a2",
+      "bytes": 4388,
+      "verification": "public HTTPS"
+    },
+    "assets/Newsreader-LICENSE.txt": {
+      "sha256": "865f0949b59fab5925506f80102dff3d12e8666412daf52d212db969d40adc25",
+      "bytes": 4394,
+      "verification": "public HTTPS"
+    },
+    "assets/account.css": {
+      "sha256": "1b73b84a6ac953d3cd416ba7efea0231e7ec2afc15dcb58f5f076f18ad2b7af2",
+      "bytes": 2223,
+      "verification": "public HTTPS"
+    },
+    "assets/bridge.webp": {
+      "sha256": "7ae4782bcecadc28b241edca74f786cf910704ca66a98d3d4c759c4e36c36787",
+      "bytes": 306030,
+      "verification": "public HTTPS"
+    },
+    "assets/et.svg": {
+      "sha256": "a1b3baa85834308d128508e9a3a698ca60551820549ec2a88c96eae433d41a71",
+      "bytes": 345,
+      "verification": "public HTTPS"
+    },
+    "assets/records.json": {
+      "sha256": "a5b44293e41910a2898354e4769fd1fbc9ad034afee9bd1f5b8dac5fd36600ec",
+      "bytes": 547,
+      "verification": "public HTTPS"
+    },
+    "assets/register.js": {
+      "sha256": "236be9271e372ded7a013a145d81a7623b77d9ec168ca0a9333d7b9db37dff23",
+      "bytes": 12029,
+      "verification": "public HTTPS"
+    },
+    "assets/sans.woff2": {
+      "sha256": "1bb6b63b6ed0c19c6409557d6c926b6f391f8b17a0d1fcf26e8635d69433f876",
+      "bytes": 36220,
+      "verification": "public HTTPS"
+    },
+    "assets/serif.woff2": {
+      "sha256": "d04b5b6a934494e5edf6cc6a4fcf32bb2bdd62d7fe9d0c798e09c0184fcb8f29",
+      "bytes": 61704,
+      "verification": "public HTTPS"
+    },
+    "assets/site.css": {
+      "sha256": "8dd8a4661aa9ee4f365dfa7424ec379b2b32dab3dae880e90208198b3e3020fa",
+      "bytes": 15209,
+      "verification": "public HTTPS"
+    },
+    "assets/verification.js": {
+      "sha256": "371fe076aec6248808b51bbbf945d30759bd4cf68c9cb206382e6c64f24414f0",
+      "bytes": 8192,
+      "verification": "public HTTPS"
+    },
+    "index.html": {
+      "sha256": "9819da97037c1a75b9bb3f0d859259a8e72f9b3c3c66d6813e8a7e4a17b62ad3",
+      "bytes": 3683,
+      "verification": "public HTTPS"
+    }
+  },
+  "deletions": [],
+  "private_service": {
+    "sha256": "da3b1708c2dd8945891c80b51aa7d351f68358a328cf4dfdd286d112ac2781f3",
+    "verification": "private server readback"
+  },
+  "checks": [
+    "HTTP and HTTPS bare and www to canonical HTTPS, status 200 and exact index bytes",
+    "Signup, sign-in, recovery UI, secure host-specific cookie and no-store",
+    "Browser navigation between SWBPIPE and manual status",
+    "Disposable local PHP signup, sign-in, sign-out, recovery and invite reuse checks. No live registration submitted."
+  ],
+  "access": "Owner-authorized cPanel file manager. No persistent deployment credential created."
+}
