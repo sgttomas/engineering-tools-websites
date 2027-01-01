@@ -104,4 +104,25 @@ const projects = [
       ],
     ],
   },
+  {
+    id: 'engineering-tools',
+    name: 'Engineering Tools',
+    by: 'sgttomas',
+    kind: 3,
+    field: 1,
+    icon: 'book',
+    text: 'Build a searchable reference library from your own documents, check cited passages and prepare separate training and evaluation datasets for engineering assistants.',
+    workflow: [
+      'Local documents and the permitted uses of each source',
+      'Find cited passages and check them against the originals',
+      'Cited training examples and independent test cases',
+    ],
+    terms: ['private library', 'document search', 'citations', 'evidence', 'OCR', 'MCP', 'operator practice'],
+    detail:
+      'Try the offline Python demo with invented documents. The MIT licence covers the software. Check each source’s permissions before using it for training or evaluation.',
+    licence: 'MIT',
+    version: 'v0.2.0',
+    url: 'https://github.com/sgttomas/engineering-tools',
+    links: [['Documentation', 'https://github.com/sgttomas/engineering-tools/tree/v0.2.0/docs']],
+  },
 ];
