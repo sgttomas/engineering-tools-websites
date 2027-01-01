@@ -72,11 +72,44 @@ function candidate(r) {
  <p>This candidacy concerns the manual. Neither the manual nor the application has been admitted. The worked cases are supplied by the project.</p><button data-page="bend">Trace one historical benchmark →</button>
  <div class="refs"><a href="${r.url}" target="_blank" rel="noopener">Read the manual ↗</a><a href="${r.project}" data-cross>View development on .dev ↗</a></div>`;
 }
+// A handoff is rendered only after an explicit site publication. Never query
+// the private office or interpolate release field values into HTML.
+function renderFinding(record) {
+  const box = $('page');
+  box.replaceChildren();
+  for (const [tag, value] of [
+    ['h2', record.name + ' · ' + record.subtitle],
+    ['p', record.stage + ' · ' + record.version],
+    ['p', record.summary],
+    ['h3', 'Limits of this finding'],
+    ['p', record.limitations],
+    ['p', 'Licence · ' + record.licence],
+  ]) {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    box.append(el);
+  }
+  const refs = document.createElement('div');
+  refs.className = 'refs';
+  for (const [label, url] of [
+    ['Examined resource', record.url],
+    ['Public evidence', record.evidence],
+  ]) {
+    if (!/^https:\/\//.test(url)) continue;
+    const a = document.createElement('a');
+    a.href = url;
+    a.textContent = label + ' ↗';
+    refs.append(a);
+  }
+  box.append(refs);
+}
 function openPage(key) {
   const record = records.find((r) => r.id === key && r.stage === 'Candidates');
   const content = record ? candidate(record) : pages[key];
-  if (!content) return;
-  $('page').innerHTML = content;
+  const finding = records.find((r) => r.id === key && r.stage === 'Admitted');
+  if (finding) renderFinding(finding);
+  else if (content) $('page').innerHTML = content;
+  else return;
   for (const a of $('page').querySelectorAll('a:not([data-cross])')) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -150,7 +183,10 @@ function render() {
       const title = document.createElement('h3'),
         link = document.createElement('a'),
         summary = document.createElement('p');
-      link.href = r.record;
+      if (r.stage === 'Admitted') {
+        link.href = '#finding/' + r.id;
+        link.dataset.page = r.id;
+      } else link.href = r.record;
       link.textContent = r.name + ' · ' + r.version + ' · ' + r.stage;
       summary.textContent = r.summary;
       title.append(link);
@@ -192,7 +228,8 @@ $('term').oninput = render;
 $('type').onchange = render;
 $('stage').onchange = () => changeStage($('stage').selectedIndex);
 function readLocation() {
-  if (location.hash.startsWith('#candidate/')) openPage(location.hash.slice(11));
+  if (location.hash.startsWith('#finding/')) openPage(location.hash.slice(9));
+  else if (location.hash.startsWith('#candidate/')) openPage(location.hash.slice(11));
   else if (location.hash === '#verification') openPage('bend');
   else if (location.hash === '#example') openPage('example');
   else $('panel').close();
@@ -208,7 +245,11 @@ document.addEventListener('click', (e) => {
   if (e.target === $('panel') || e.target.closest('#close')) $('panel').close();
 });
 $('panel').addEventListener('close', () => {
-  if (location.hash.startsWith('#candidate/') || ['#example', '#verification'].includes(location.hash))
+  if (
+    location.hash.startsWith('#finding/') ||
+    location.hash.startsWith('#candidate/') ||
+    ['#example', '#verification'].includes(location.hash)
+  )
     history.replaceState(null, '', location.pathname + location.search);
 });
 window.addEventListener('hashchange', readLocation);

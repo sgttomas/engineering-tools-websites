@@ -55,6 +55,9 @@ Keep separate publication histories for the two sites. See [AGENTS.md](AGENTS.md
 
 ## Account service and public status
 
+The [Registrar’s Office guide](registry/office-guide.md) covers invitation,
+verification, case appointments and the private publication handoff.
+
 See [the private service notes](registry/README.md) for the PHP deployment,
 private directories and invitation procedure. The static previews do not
 provide accounts. Only the public register publishes standing. Use a stable

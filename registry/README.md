@@ -17,17 +17,10 @@ include production data, invitation values or recovery codes in Git.
   submissions require sign-in and enter the submissions table for manual
   review. Follow the ownership and licence checks below.
   No user input is published automatically.
-- /account.php?register on .org requires a one-use invitation. The private
-  .et-accounts/org/invitations.json is a mapping from SHA-256 digests of
-  random, high-entropy invitation codes to Unix expiry seconds. To invite
-  someone, generate a fresh code with a secure random generator (at least
-  128 bits). Merge its digest and deadline into the existing private map,
-  preserve other active invitations and deliver the code privately.
-  Remove a digest to revoke an unused invitation. The account database
-  prevents concurrent reuse. Keep the private directory out of every ZIP.
-- The invited professional supplies their own details. An account conveys
-  no reviewing permissions or public designation. Professional verification,
-  assignments, admission and authentication remain separate manual decisions.
+- /account.php?register on .org accepts time-limited invitations issued by
+  the [Registrar’s Office](office-guide.md). Recipients enter the agreed
+  name, regulator and professional number. Registration is separate from
+  verification and individual technical appointments.
 - /account.php signs in and /account.php?recover consumes a one-use
   recovery code, rotates it and invalidates earlier sessions. There is no
   email reset. Store the username and recovery code privately when shown.
@@ -69,3 +62,45 @@ Run `node tools/check_listing.cjs` with playwright-core, @php-wasm/node and
 local form, a disposable PHP filesystem and a synthetic account. It checks
 the declaration after editing, rejection of the old permission flag and
 private storage of the statement alongside an unchanged listing.
+
+
+## Private office deployment
+
+Keep `portal.php`, `office.php`, `desk.php`, `sections.php` and `case.php` together in
+the existing private .et-accounts directory, outside all public roots. Place
+only the public CSS and JavaScript in .org assets. No staff record, invitation,
+account configuration or database belongs in a release archive. The office
+requires PHP 8.2+ and PDO SQLite. Its tables are additive in the private .org
+database. Never replace that database during a code deployment or rollback.
+
+The private org directory contains a host-provisioned founder.json with a
+`handle` and `invitation_sha256` matching the designated account’s previously
+redeemed invitation. Both must match. The user must also confirm the appointment
+and passphrase. No public signup can choose this role. Once accepted, the one
+database appointment takes precedence and the out-of-band configuration
+cannot appoint a second founder. Legacy file invitations only work before
+that activation. Do not reissue codes through the legacy file. Founding
+succession requires a separately authorized hosting-owner operation.
+
+Invite codes are random, shown once, and compared by digest. The register
+contains private professional information. Access controls and private file
+permissions apply, but the two domains share the same hosting account. These
+are not separately encrypted tenant databases. Host operators with filesystem
+access can read them. Protect host sign-in and backups, minimize retention
+and avoid uploading documents. The in-application history is append-only,
+subject to that same host boundary. Work with a separate private backup
+before data migrations. Review expired and inactive accounts periodically.
+
+The publication handoff allowlists public fields and rechecks current
+appointments before download. It never copies a complete private row.
+Public wording and URLs are entered by people and still require inspection.
+After the owner’s individual approval and a separate release instruction,
+use the downloaded object in org/assets/records.json. Confirm the project ID
+and exact version, avoid duplicate entries, keep historic records, and check
+the rendered finding on .org and the status link on .dev. There is no live
+database-to-public-feed sync.
+
+Run `node tools/check_office.cjs` and `node tools/check_office_browser.cjs`
+with the listing test dependencies plus axe-core. These tests use an isolated
+PHP filesystem and synthetic people. The browser exercise loads the private
+screens through a local request handler and never requires production access.

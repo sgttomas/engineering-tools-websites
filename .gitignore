@@ -14,3 +14,8 @@ dist/
 *.key
 *.sqlite3
 *.sqlite3-*
+
+# Private hosting configuration
+founder.json
+invitations.json
+.et-accounts/

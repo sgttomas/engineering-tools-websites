@@ -118,6 +118,24 @@ if ($post) {
             '<a href="'.$fresh.'">Open a fresh form →</a></main></body></html>');
     }
 }
+if ($professional) {
+    require_once __DIR__.'/office.php';
+    officeSchema();
+    if ($user && blocked((int)$user['id'])) {
+        $_SESSION=[];
+        session_destroy();
+        failPage(403,'Account access is suspended.');
+    }
+    if (isset($_GET['office'])) {
+        if ($api!=='') failPage(404,'Unknown service.');
+        if (!$user) {
+            header('Location: /account.php',true,303);
+            exit;
+        }
+        require __DIR__.'/desk.php';
+        exit;
+    }
+}
 if ($api==='me' && !$post) reply(['signedIn'=>(bool)$user,'csrf'=>$user?$_SESSION['csrf']:null]);
 if ($api==='submit' && !$professional && $post) {
     if (!$user) reply(['error'=>'Sign in to submit this listing.'],401);
@@ -160,7 +178,7 @@ if($post) {
     if(!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,39}$/D',$handle)) {
         $error='Use 3–40 characters for your username. Start with a letter or digit.';
     } elseif($mode==='login') {
-        if($account && password_verify($pass,$account['pass'])){
+        if($account && password_verify($pass,$account['pass']) && (!$professional || !blocked((int)$account['id']))){
             startAccount($account);
             gotoAccount();
         }
@@ -172,26 +190,40 @@ if($post) {
     } else {
         $recovery=bin2hex(random_bytes(20));
         $recoveryHash=hash('sha256',$recovery);
-        if($mode==='recover') {
+        if($mode==='recover' && $professional && $account && blocked((int)$account['id'])) {
+            $error='Check your username and recovery code.';
+        } elseif($mode==='recover') {
             $q=query('UPDATE accounts SET pass=?,recovery=?,generation=generation+1 WHERE handle=? AND recovery=?',
                 [password_hash($pass,PASSWORD_BCRYPT,['cost'=>12]),$recoveryHash,$handle,hash('sha256',trim(field('key')))]);
             if(!$q->rowCount())$error='Check your username and recovery code.';
         } else {
             $invitation=null;
-            if($professional) {
-                $invitation=hash('sha256',trim(field('invite')));
-                $file=$dir.'/invitations.json';
-                $allowed=is_file($file)?json_decode(file_get_contents($file),true):[];
-                if(($allowed[$invitation]??0)<=time() || query('SELECT 1 FROM accounts WHERE invitation=?',[$invitation])->fetchColumn()){
-                    $error='This invitation is invalid, expired or already used.';
-                } elseif($full==='' || $body==='' || $number==='' || max(strlen($full),strlen($body),strlen($number))>200) {
-                    $error='Enter your name, regulator and professional registration number.';
+            $hash=password_hash($pass,PASSWORD_BCRYPT,['cost'=>12]);
+            if($professional)$db->exec('BEGIN IMMEDIATE');
+            try {
+                if($professional) {
+                    $invitation=hash('sha256',trim(field('invite')));
+                    $nomination=enrolledInvite($invitation,$full,$body,$number);
+                    // Before the founder accepts, honour the original, unredeemed private file invitations.
+                    $file=$dir.'/invitations.json';
+                    $legacy=!one('SELECT 1 FROM office_founder') && is_file($file)?json_decode(file_get_contents($file),true):[];
+                    if((!$nomination && ($legacy[$invitation]??0)<=time()) || one('SELECT 1 FROM accounts WHERE invitation=?',[$invitation])){
+                        $error='Check your invitation, name, regulator and registration number. The code may have expired or already been used.';
+                    } elseif($full==='' || $body==='' || $number==='' || max(strlen($full),strlen($body),strlen($number))>200) {
+                        $error='Enter your name, regulator and professional registration number.';
+                    }
+                } else {$full=$body=$number='';}
+                if(!$error) {
+                    $q=query('INSERT OR IGNORE INTO accounts(handle,pass,recovery,fullname,regulator,number,invitation,created) VALUES(?,?,?,?,?,?,?,?)',
+                        [$handle,$hash,$recoveryHash,$full,$body,$number,$invitation,time()]);
+                    if(!$q->rowCount())$error='This username or invitation has already been used.';
+                    elseif($professional && $nomination)claimInvite($nomination,latestId());
                 }
-            } else {$full=$body=$number='';}
-            if(!$error) {
-                $q=query('INSERT OR IGNORE INTO accounts(handle,pass,recovery,fullname,regulator,number,invitation,created) VALUES(?,?,?,?,?,?,?,?)',
-                    [$handle,password_hash($pass,PASSWORD_BCRYPT,['cost'=>12]),$recoveryHash,$full,$body,$number,$invitation,time()]);
-                if(!$q->rowCount())$error='This username or invitation has already been used.';
+                if($professional)$db->exec($error?'ROLLBACK':'COMMIT');
+            }catch(Throwable $failure){
+                if($professional)$db->exec('ROLLBACK');
+                if(!($failure instanceof DomainException))throw $failure;
+                $error=$failure->getMessage();
             }
         }
         if(!$error){
@@ -224,7 +256,12 @@ header('Content-Type: text/html; charset=utf-8');
 <?php unset($_SESSION['new_key']);endif; ?>
 <?php if($professional): ?>
 <h2>Professional details</h2><p><?=out($user['fullname'])?><br><?=out($user['regulator'])?> · <?=out($user['number'])?></p>
+<?php if(verified((int)$user['id'])): ?>
+<p>Professional credentials checked through <?=gmdate('j M Y',(int)one('SELECT verified_until FROM office_people WHERE account=?',[$user['id']])['verified_until']-1)?>. Appointments are specific to their scope.</p>
+<?php else: ?>
 <p>Professional verification is pending. No review authority or professional authentication has been granted.</p>
+<?php endif; ?>
+<p><a href="?office=overview">Open the Registrar’s Office →</a></p>
 <a href="/#register">Visit the public register →</a>
 <?php else: ?>
 <a href="/#list">List a project →</a>
@@ -238,7 +275,7 @@ header('Content-Type: text/html; charset=utf-8');
 <?php else: ?>
 <?php if($error): ?><p role="alert"><?=out($error)?></p><?php endif; ?>
 <?php if($mode==='register'): ?>
-<p><?=$professional?'Registration is by invitation. Your professional details stay private and are available to the site operator for verification. Credentials require separate verification.':'Registration is free. Choose a username for submitting public links. You keep your files on your own host.'?></p>
+<p><?=$professional?'Use the name, regulator and number agreed with the registrar. Your professional details stay private and are checked separately after registration.':'Registration is free. Choose a username for submitting public links. You keep your files on your own host.'?></p>
 <?php elseif($mode==='recover'): ?><p>Use the private code saved when you registered. You’ll receive a replacement code after resetting your passphrase.</p>
 <?php else: ?><p><a href="?register"><?=$professional?'Accept an invitation':'Register for free'?> →</a></p><?php endif; ?>
 <form method="post">
