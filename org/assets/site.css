@@ -955,3 +955,25 @@ dialog td:not(:first-child) {
     display: none;
   }
 }
+@media (max-width: 900px) {
+  nav a:last-child {
+    display: none;
+  }
+}
+@media (max-width: 525px) {
+  nav a:last-child {
+    display: none;
+  }
+  nav {
+    gap: 6px;
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 365px) {
+  nav a:first-child {
+    display: none;
+  }
+  nav {
+    font-size: 12px;
+  }
+}

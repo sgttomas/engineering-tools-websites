@@ -33,6 +33,9 @@ def build(site, examples=False):
         html = html.replace('src="assets/pipe.webp"', 'src="' + data(assets / 'pipe.webp') + '"')
     html = html.replace('<link rel="stylesheet" href="assets/site.css">',
                         '<style>' + css + '</style><script>window.designPreview=true</script>')
+    records=(ROOT/'org/assets/records.json').read_text().replace('<',r'\u003c')
+    html=html.replace('window.designPreview=true;', 'window.designPreview=true;window.previewRecords='+records+';')
+    html=html.replace('href="/account.php',f'href="https://engineering-tools.{site}/account.php')
     other = 'org' if site == 'dev' else 'dev'
     html = html.replace('class="brand" href="./"', 'class="brand" href="engineering-tools.'+site+'.html"')
     html = html.replace('href="./" class="brand"', 'href="engineering-tools.'+site+'.html" class="brand"')

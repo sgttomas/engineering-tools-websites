@@ -12,6 +12,8 @@ def git(*args):
 
 
 def public(path):
+    if str(path) in {".htaccess", "account.php", "assets/records.json"}:
+        return True
     if any(part.startswith(".") for part in path.parts):
         return False
     if path.parts[0] == "assets":

@@ -109,6 +109,56 @@ function host(p) {
     }[domain] || domain
   );
 }
+let standing = window.previewRecords || [];
+function registerLinks(p) {
+  const records = standing.filter((r) => r.projectId === p.id);
+  if (!records.length && !p.register) return '';
+  if (!records.length) return '<a href="https://engineering-tools.org/" data-cross>Check .org status ↗</a>';
+  return records
+    .map((r) => {
+      const status = {
+        Candidates: 'Candidate',
+        'In review': 'In review',
+        Admitted: 'Admitted',
+        Notices: 'Notice',
+      }[r.stage];
+      if (!status || (r.stage === 'Admitted' && !r.version))
+        return '<a href="https://engineering-tools.org/" data-cross>Check .org status ↗</a>';
+      const registration = r.registration === 'Pending' ? ' · Registration pending' : '';
+      const subject = [r.subtitle || r.name, r.version].filter(Boolean).join(' ');
+      const url =
+        r.stage === 'Candidates'
+          ? 'https://engineering-tools.org/#candidate/' + encodeURIComponent(r.id)
+          : r.record;
+      const target =
+        safe(url)?.origin === 'https://engineering-tools.org' ? url : 'https://engineering-tools.org/';
+      return `<a href="${esc(target)}" data-cross>.org · ${esc(subject)} · ${status}${registration} ↗</a>`;
+    })
+    .join('');
+}
+function statusSlot(p) {
+  return `<div class="orgStatus" data-status="${esc(p.id)}">${registerLinks(p)}</div>`;
+}
+async function loadStanding() {
+  if (window.designPreview) return;
+  try {
+    const response = await fetch('https://engineering-tools.org/assets/records.json', {
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!response.ok) throw new Error();
+    const records = await response.json();
+    if (!Array.isArray(records)) throw new Error();
+    standing = records;
+  } catch {
+    standing = [];
+  }
+  for (const el of document.querySelectorAll('[data-status]')) {
+    const p = projects.find((x) => x.id === el.dataset.status);
+    if (p) el.innerHTML = registerLinks(p);
+  }
+}
 function card(p) {
   return `<article class="card${p.id === 'swbpipe' ? ' illustrated' : ''}" style="${style(p)}"><div class="row">${logo(p)}
  <div><h3><a href="#project/${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3><small>${esc(p.by)} · ${esc(host(p))}</small></div></div>
@@ -117,6 +167,7 @@ function card(p) {
  ${p.id === 'swbpipe' ? '<img class="pipe" src="assets/pipe.webp" alt="Drawing of a pipe loop with flanged ends and two supports" width="1300" height="560">' : ''}
  <div class="meta"><span>${icon(kinds[p.kind])}${names[p.kind]}</span><span>${icon('scale')}${esc(p.licence)}</span>
  <span class="revision">${p.version === 'In development' ? '<b class="dot"></b>' : ''}${esc(p.version.replace(/^library-v/, 'v'))}</span></div>
+ ${statusSlot(p)}
  ${p.example ? '<span class="sample">Example</span>' : ''}</article>`;
 }
 const fold = (s) =>
@@ -230,9 +281,9 @@ function detail(id) {
   const primary = p.website
     ? link(p.id === 'chirality-library' ? 'Open release' : 'Project website', p.website, 'primary')
     : '';
-  const org = p.register
-    ? `<p class="note">The Open Manual is a candidate only. No software version has been admitted. <a href="https://engineering-tools.org/#candidate/${p.register}" data-cross>View the manual’s status ↗</a></p>`
-    : '<p class="note">A catalogue entry carries no professional endorsement. <a href="https://engineering-tools.org/" data-cross>Search the public register ↗</a></p>';
+  const org =
+    statusSlot(p) +
+    '<p class="note">Professional standing applies only to the subject and version identified in the public register.</p>';
   show(
     names[p.kind] + (p.example ? ' · Illustrative listing' : ''),
     `
@@ -252,7 +303,8 @@ function reset() {
 }
 function readLocation() {
   const id = location.hash.split('#project/')[1];
-  if (location.hash === '#library') library();
+  if (location.hash === '#list') register();
+  else if (location.hash === '#library') library();
   else if (id) detail(id);
   else $('panel').close();
 }
@@ -337,7 +389,7 @@ document.addEventListener('click', (e) => {
     );
 });
 $('panel').addEventListener('close', () => {
-  if (location.hash.startsWith('#project/') || location.hash === '#library')
+  if (location.hash.startsWith('#project/') || location.hash === '#library' || location.hash === '#list')
     history.replaceState(null, '', location.pathname + location.search);
   if (!$('panel').open) $('content').replaceChildren();
 });
@@ -376,19 +428,18 @@ hints();
 render();
 readLocation();
 if (/^https?:$/.test(location.protocol) && !window.designPreview) {
-  fetch('/api/catalogue')
-    .then((r) => {
-      if (!r.ok) throw new Error();
-      return r.json();
-    })
+  loadStanding();
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) loadStanding();
+  });
+  fetch('/account.php?api=me', { cache: 'no-store' })
+    .then((r) => r.json())
     .then((data) => {
-      for (const p of data.entries) if (safe(p.url) && /^entry-\d+$/.test(p.id)) projects.push(p);
-      registryOnline = data.registration === true;
-      hints();
-      render();
-      if (location.hash.startsWith('#project/entry-')) readLocation();
+      if (data.signedIn) {
+        $('accountLink').href = '/account.php';
+        $('accountLink').textContent = 'Account';
+        contributorToken = data.csrf;
+      }
     })
-    .catch(() => {
-      /* The checked-in catalogue also works on static hosts. */
-    });
+    .catch(() => {});
 }

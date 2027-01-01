@@ -1422,3 +1422,53 @@ nav .primary {
     gap: 5px;
   }
 }
+.orgStatus:not(:empty) {
+  position: relative;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.orgStatus a {
+  color: #154a3f;
+  font-weight: 620;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.55;
+}
+.compact .orgStatus {
+  grid-column: 2;
+  margin-top: 0;
+}
+.compact .orgStatus:empty {
+  display: none;
+}
+#content .box a {
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
+  .mast nav {
+    gap: 14px;
+  }
+  .mast nav .builder {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .mast nav .builder {
+    display: none;
+  }
+  .mast nav a[data-cross] {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .mast #accountLink {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .compact .orgStatus {
+    grid-column: 1;
+  }
+}

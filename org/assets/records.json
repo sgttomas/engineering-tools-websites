@@ -1,0 +1,15 @@
+[
+  {
+    "id": "swbpipe-manual",
+    "projectId": "swbpipe",
+    "name": "SWBPIPE",
+    "subtitle": "Open Manual",
+    "type": "Reference libraries",
+    "stage": "Candidates",
+    "registration": "Pending",
+    "summary": "The open manual describes SWBPIPE’s piping flexibility methods, model preparation and verification cases.",
+    "url": "https://swbpipe.org/",
+    "project": "https://engineering-tools.dev/#project/swbpipe",
+    "keywords": "piping stress supports thermal expansion verification evidence reference library manual"
+  }
+]

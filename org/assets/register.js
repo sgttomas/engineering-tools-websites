@@ -2,20 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const stages = ['All entries', 'Admitted', 'In review', 'Candidates', 'Notices'];
 // A candidate is a separate record, never a finding or admission.
-const records = [
-  {
-    id: 'swbpipe-manual',
-    name: 'SWBPIPE',
-    subtitle: 'Open Manual',
-    type: 'Reference libraries',
-    stage: 'Candidates',
-    summary:
-      'The open manual describes SWBPIPE’s piping flexibility methods, model preparation and verification cases.',
-    url: 'https://swbpipe.org/',
-    project: 'https://engineering-tools.dev/#project/swbpipe',
-    keywords: 'piping stress supports thermal expansion verification evidence reference library manual',
-  },
-];
+let records = window.previewRecords || [];
 const intro = [
   ['No records yet', 'A public listing on .dev carries no professional standing here.'],
   [
@@ -79,7 +66,7 @@ function updateBeam() {
 function candidate(r) {
   return `<div class="entryTitle">${plate}<div><p class="tag">Candidate only</p><h2>${r.name} · ${r.subtitle}</h2></div></div>
  <p>${r.summary}</p>
- <dl class="scope"><dt>Subject</dt><dd>Reference manual</dd><dt>Registration</dt><dd>Pending</dd>
+ <dl class="scope"><dt>Subject</dt><dd>Reference manual</dd><dt>Registration</dt><dd>${r.registration || 'Recorded'}</dd>
  <dt>Edition</dt><dd>None selected</dd><dt>Professional review</dt><dd>None under way</dd>
  <dt>Authentication</dt><dd>None recorded</dd></dl>
  <p>This candidacy concerns the manual. Neither the manual nor the application has been admitted. The worked cases are supplied by the project.</p><button data-page="bend">Trace one historical benchmark →</button>
@@ -171,7 +158,7 @@ function render() {
       area.append(entry);
       continue;
     }
-    entry.innerHTML = `${plate}<div><span class="tag">Candidate · Registration pending</span>
+    entry.innerHTML = `${plate}<div><span class="tag">Candidate${r.registration ? ' · Registration ' + r.registration.toLowerCase() : ''}</span>
    <h3><a data-page="${r.id}" href="#candidate/${r.id}">${r.name} · ${r.subtitle}</a></h3>
    <p>${r.summary}</p><span class="detailLink">View candidate →</span></div>`;
     area.append(entry);
@@ -225,5 +212,20 @@ $('panel').addEventListener('close', () => {
     history.replaceState(null, '', location.pathname + location.search);
 });
 window.addEventListener('hashchange', readLocation);
-render();
-readLocation();
+async function loadRecords() {
+  if (!window.previewRecords) {
+    try {
+      const response = await fetch('assets/records.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      records = await response.json();
+    } catch {
+      $('records').textContent = 'The register is temporarily unavailable. Reload to try again.';
+      for (const el of document.querySelectorAll('#tabs button,#term,#type,#stage')) el.disabled = true;
+      if (!location.hash.startsWith('#candidate/')) readLocation();
+      return;
+    }
+  }
+  render();
+  readLocation();
+}
+loadRecords();

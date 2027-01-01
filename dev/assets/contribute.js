@@ -62,20 +62,11 @@ const hosts = {
 function options(items) {
   return items.map((label, i) => '<option value="' + i + '">' + label + '</option>').join('');
 }
-let registryOnline = false,
+let contributorToken = null,
   draft = null;
-async function post(route, body) {
-  const result = await fetch('/api/' + route, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!result.ok) throw new Error((await result.json()).error || 'Unable to connect to the registry.');
-  return result.json();
-}
 function register() {
   show(
-    'Free registration',
+    'List a project',
     `<h2>Register a project</h2>
  <p>Keep your files on the host you choose. Share a public link and the terms that allow others to use your work.</p>
  <form id="listing">
@@ -137,51 +128,64 @@ function register() {
 }
 function previewListing() {
   const p = draft;
+  const local = window.designPreview || location.protocol === 'file:';
+  let next = '<p class="box">Local preview. No information is submitted here.</p>';
+  if (!local)
+    next = contributorToken
+      ? '<p class="box">The site operator will check this public link, description and licence before publication. Submission is separate from professional review.</p><button class="primary" id="send">Submit listing</button><output id="report" role="alert"></output>'
+      : '<p class="box">To submit, <a href="/account.php" target="_blank" rel="noopener">sign in</a> or <a href="/account.php?register" target="_blank" rel="noopener">register for free</a>, then return here.</p><button class="primary" id="refreshLogin">Check sign-in</button><output id="report" role="alert"></output>';
   show(
     'Listing preview',
     `<div class="row">${logo(p)}<div><h2>${esc(p.name)}</h2><small>${esc(p.by)}</small></div></div>
  <p>${esc(p.text)}</p><p>${names[p.kind]} · ${fields[p.field]} · ${esc(p.licence)} · ${esc(p.version)}</p>
- ${link('Check ' + safe(p.url).hostname, p.url)}
- <p class="box">${registryOnline ? 'Confirm your email to register for free. Your email stays private. A listing check covers public access and licensing only.' : 'Local preview. Download your listing as JSON. No information is submitted or published here.'}</p>
- ${registryOnline ? '<form id="contact"><label>Contributor email<input type="email" name="email" required maxlength="254" autocomplete="email"></label><div class="actions"><button class="primary">Send verification code</button></div><output role="alert"></output></form>' : ''}
+ ${link('Check ' + safe(p.url).hostname, p.url)}${next}
  <div class="actions"><button id="download" class="secondary">Download listing</button><button id="edit">Edit details</button></div>`,
   );
   $('edit').onclick = register;
   $('download').onclick = () => downloadJSON('listing.json', p);
-  if (registryOnline)
-    $('contact').onsubmit = async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      form.querySelector('button').disabled = true;
+  if ($('refreshLogin'))
+    $('refreshLogin').onclick = async () => {
+      const report = $('report');
       try {
-        const { request } = await post('code', { email: form.elements.email.value, entry: p });
-        if (form.isConnected) confirmListing(request);
-      } catch (err) {
-        form.querySelector('button').disabled = false;
-        form.querySelector('output').textContent = err.message;
+        const data = await (await fetch('/account.php?api=me', { cache: 'no-store' })).json();
+        if (!data.signedIn) {
+          report.textContent = 'Please complete sign-in first.';
+          return;
+        }
+        contributorToken = data.csrf;
+        $('accountLink').href = '/account.php';
+        $('accountLink').textContent = 'Account';
+        if (report.isConnected) previewListing();
+      } catch {
+        report.textContent = 'Unable to check sign-in. Please try again.';
       }
     };
-}
-function confirmListing(request) {
-  show(
-    'Confirm your email',
-    `<h2>Enter your code</h2><p>Use the eight digits sent to your email within 15 minutes.</p>
- <form id="confirm"><label>Verification code<input name="code" inputmode="numeric" pattern="[0-9]{8}" autocomplete="one-time-code" required></label>
- <div class="actions"><button class="primary">Submit listing</button></div><output role="alert"></output></form>`,
-  );
-  $('confirm').onsubmit = async (e) => {
-    e.preventDefault();
-    const form = e.target;
-    try {
-      await post('submit', { request, code: form.elements.code.value });
-      draft = null;
-      if (form.isConnected)
-        show(
-          'Registration received',
-          '<h2>Listing submitted</h2><p>Your project is waiting for a public access and licence check. This is separate from professional review.</p>',
-        );
-    } catch (err) {
-      form.querySelector('output').textContent = err.message;
-    }
-  };
+  if ($('send'))
+    $('send').onclick = async (e) => {
+      const button = e.currentTarget,
+        report = $('report');
+      button.disabled = true;
+      try {
+        const res = await fetch('/account.php?api=submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': contributorToken },
+          body: JSON.stringify({ entry: p, permission: true }),
+        });
+        if (res.status === 401 || res.status === 403) {
+          contributorToken = null;
+          if (report.isConnected) previewListing();
+          return;
+        }
+        if (!res.ok) throw new Error();
+        draft = null;
+        if (report.isConnected)
+          show(
+            'Submission received',
+            '<h2>Listing submitted</h2><p>The listing is queued for an access and licence check. It has not been published.</p><a href="/account.php">Your submissions →</a>',
+          );
+      } catch {
+        button.disabled = false;
+        report.textContent = 'Unable to confirm submission. Check your account before trying again.';
+      }
+    };
 }

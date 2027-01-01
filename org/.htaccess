@@ -1,0 +1,18 @@
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^engineering-tools\.org$ [NC]
+RewriteRule ^ https://engineering-tools.org%{REQUEST_URI} [R=301,L]
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "no-referrer"
+Header always set X-Frame-Options "DENY"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://engineering-tools.org; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+<FilesMatch "\.(html|js|css|json)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+<Files "records.json">
+Header set Access-Control-Allow-Origin "https://engineering-tools.dev"
+</Files>

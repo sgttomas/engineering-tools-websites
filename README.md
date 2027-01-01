@@ -16,7 +16,7 @@ Edit each site's HTML directly. Keep its styles, scripts and images in its own
 The .dev catalogue uses public metadata in `dev/assets/catalogue.js`.
 Keep the project files, models, datasets and libraries at the publisher’s host.
 The private index builder works in the browser and reads file metadata only.
-The independent .org register in `org/assets/register.js` has one draft candidate,
+The independent .org register in `org/assets/records.json` has one draft candidate,
 the SWBPIPE Open Manual. Its registration is pending. No version is admitted.
 Never infer an admission or professional review from a .dev listing.
 
@@ -53,12 +53,15 @@ For each release, verify the domain and its www address over HTTPS, compare
 the served files with the approved revision, and record results in [reviews/](reviews/).
 Keep separate publication histories for the two sites. See [AGENTS.md](AGENTS.md).
 
-## Optional listing service
+## Account service and public status
 
-The static sites work independently. On a static host, Register previews
-and downloads a JSON listing. Live submissions require the private Python
-application described in [registry/README.md](registry/README.md).
-No owner files belong in this repository or the listing service.
+See [the private service notes](registry/README.md) for the PHP deployment,
+private directories and invitation procedure. The static previews do not
+provide accounts. Only the public register publishes standing. Use a stable
+`projectId` matching the .dev entry and include the precise subject, edition
+and public record address. Development and review have separate lifecycles.
+The two sites read the same public .org JSON. The .dev request omits cookies.
+An unavailable register never establishes that a project has passed a review.
 
 The valve and bridge illustrations are original artwork for these sites.
 DM Sans, IBM Plex Mono and Newsreader are locally served with their SIL Open Font Licences.
